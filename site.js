@@ -47,11 +47,16 @@
     });
   }
 
+  const header = document.querySelector('.site-header');
+  const shadeHeader = () => header.classList.toggle('scrolled', scrollY > 8);
+  shadeHeader();
+  window.addEventListener('scroll', shadeHeader, { passive: true });
+
   const menuButton = document.querySelector(".nav-menu-toggle");
   if (menuButton) {
     const nav = menuButton.closest(".nav");
     const links = document.getElementById(menuButton.getAttribute("aria-controls"));
-    const compact = window.matchMedia("(max-width: 720px)");
+    const compact = window.matchMedia("(max-width: 850px)");
 
     function setMenu(open) {
       menuButton.setAttribute("aria-expanded", String(open));
@@ -69,7 +74,7 @@
       }
     });
     nav.addEventListener("focusout", (event) => {
-      if (!nav.contains(event.relatedTarget)) setMenu(false);
+      if (event.relatedTarget && !nav.contains(event.relatedTarget)) setMenu(false);
     });
     document.addEventListener("click", (event) => {
       if (!nav.contains(event.target) && menuButton.getAttribute("aria-expanded") === "true") setMenu(false);
@@ -79,62 +84,36 @@
 
   const buttons = document.querySelectorAll("[data-copy]");
   const status = document.querySelector("[data-copy-status]");
-
-  buttons.forEach((button) => {
+  let request = 0, resetTimer;
+  function clearFeedback() {
+    for (const button of buttons) {
+      button.removeAttribute("data-state");
+      button.textContent = "Copy";
+    }
+    status.textContent = "";
+  }
+  for (const button of buttons) {
     button.hidden = false;
-    const idleText = button.textContent;
-
     button.addEventListener("click", async () => {
-      button.dataset.state = "loading";
-      button.textContent = "Copying";
-
+      const current = ++request;
+      clearTimeout(resetTimer);
+      clearFeedback();
       try {
         await navigator.clipboard.writeText(button.dataset.copy);
+        if (current !== request) return;
         button.dataset.state = "success";
         button.textContent = "Copied";
-        if (status) status.textContent = "Email address copied.";
-      } catch (error) {
-        button.dataset.state = "error";
-        button.textContent = "Copy failed";
-        if (status) status.textContent = "Copy failed. Select the email address and copy it manually.";
+        status.textContent = "Email address copied.";
+        resetTimer = setTimeout(clearFeedback, 2500);
+      } catch {
+        if (current !== request) return;
+        const range = document.createRange();
+        range.selectNodeContents(button.previousElementSibling);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        status.textContent = "Address selected. Choose Copy in your device’s menu.";
       }
-
-      window.setTimeout(() => {
-        button.dataset.state = "idle";
-        button.textContent = idleText;
-        if (status) status.textContent = "";
-      }, 1800);
-    });
-  });
-
-  const playground = document.querySelector("[data-playground]");
-
-  if (playground) {
-    const modes = playground.querySelectorAll("[data-signal-mode]");
-    const code = playground.querySelector("[data-signal-code]");
-    const name = playground.querySelector("[data-signal-name]");
-    const fields = ["milestone", "deliverables", "platforms", "send"];
-    const status = playground.querySelector("[data-signal-status]");
-    const cta = playground.querySelector("[data-signal-cta]");
-    const inquiryBody = "Project goal:\n\nCurrent state:\n\nPlatforms or integrations:\n\nDeadline or target date:\n\nIndicative budget:\n";
-
-    if (status) status.setAttribute("aria-live", "polite");
-
-    modes.forEach((button) => {
-      button.addEventListener("click", () => {
-        modes.forEach((mode) => mode.setAttribute("aria-pressed", String(mode === button)));
-        if (code) code.textContent = button.dataset.code;
-        if (name) name.textContent = button.dataset.name;
-        fields.forEach((field) => {
-          const output = playground.querySelector(`[data-signal-${field}]`);
-          if (output) output.textContent = button.dataset[field];
-        });
-        if (cta) {
-          cta.href = `mailto:contact@logicleaptechnologies.com?subject=${encodeURIComponent(`${button.dataset.name} project inquiry`)}&body=${encodeURIComponent(inquiryBody)}`;
-          cta.textContent = button.dataset.action;
-        }
-        if (status) status.textContent = `${button.dataset.name} project profile selected.`;
-      });
     });
   }
 }());

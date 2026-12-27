@@ -6,20 +6,21 @@
   <meta name="theme-color" content="#071322">
   <meta name="description" content="LogicLeap Technologies builds games, AI tools and connected software. Explore our capabilities and tell us what you want to build.">
   <meta property="og:title" content="LogicLeap — Worlds worth playing.">
-  <meta property="og:description" content="Game engineering. Applied AI. Connected software. One team for your next leap.">
+  <meta property="og:description" content="Fly through five worlds and explore how LogicLeap builds games, AI tools, and connected software.">
   <meta property="og:image" content="https://logicleaptechnologies.com/assets/world-social.jpg?v=e50750395451">
   <title>LogicLeap — Worlds worth playing.</title>
   <link rel="icon" href="assets/favicon.svg?v=9396876e9b63" type="image/svg+xml">
-  <link rel="stylesheet" href="src/scenery.css?v=9f5267e5831b">
-  <link rel="stylesheet" href="src/style.css?v=a7816c793222">
-  <link rel="stylesheet" href="src/orbit-sky.css?v=742f78e4a254">
+  <link rel="preload" as="font" type="font/woff" href="assets/rubik-bold.woff" crossorigin>
+  <link rel="stylesheet" href="src/scenery.css?v=d4d6a31d55c8">
+  <link rel="stylesheet" href="src/style.css?v=a21b1a4c08e3">
+  <link rel="stylesheet" href="src/orbit-sky.css?v=087cdbf05a8a">
   <script defer src="src/orbit-sky.js?v=8f692b06faaf"></script>
   <script defer src="src/pretext.js?v=f48ee8a8177e"></script>
-  <script defer src="src/reactive-text.js?v=2b38ec2f8302"></script>
-  <script defer src="src/reading-space.js?v=02cd12399bb7"></script>
-  <script defer src="src/world.js?v=04a3052bc931"></script>
+  <script defer src="src/reactive-text.js?v=7f9a8ad8d85b"></script>
+  <script defer src="src/reading-space.js?v=bc5e13d7b7be"></script>
+  <script defer src="src/world.js?v=04c37f854d5d"></script>
   <script defer src="src/scenery.js?v=79fb27ec6581"></script>
-  <script defer src="src/site.js?v=3cbf46b0fd79"></script>
+  <script defer src="src/site.js?v=fd6f6491bfdc"></script>
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="google-site-verification" content="8kgn95cwfLlBxdoWdciYKX4p5Zlr5B6ixWKV4EsdFUs">
   <link rel="canonical" href="https://logicleaptechnologies.com/">
@@ -95,19 +96,11 @@
 <svg class="icon-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
-  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-game" viewBox="0 0 24 24"><path d="M7 6h10a4 4 0 0 1 4 3l1 8a2 2 0 0 1-3.4 1.6L15 15H9l-3.6 3.6A2 2 0 0 1 2 17l1-8a4 4 0 0 1 4-3Z"/><path d="M7 9v5m-2.5-2.5h5M16 10h.01M19 13h.01"/></symbol>
   <symbol id="i-ai" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/><rect x="10" y="10" width="4" height="4" rx=".5"/></symbol>
   <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M6 18a5 5 0 0 1-.5-10 6.5 6.5 0 0 1 12-1A5.5 5.5 0 0 1 18 18Z"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
-  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></symbol>
-  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
-  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 3v.1"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-  <symbol id="i-ship" viewBox="0 0 24 24"><path d="m12 3 8 17-8-4-8 4Z"/><path d="M12 16v5"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
-  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="m13 2-8 12h6l-1 8 9-13h-6Z"/></symbol>
-  <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18m-12-6 3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/></symbol>
   <symbol id="i-light" viewBox="0 0 24 24"><path d="M9 18h6m-6 3h6M8 14a6 6 0 1 1 8 0c-1 1-1 2-1 2H9s0-1-1-2Z"/></symbol>
   <symbol id="i-scope" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M3 6h.1M3 12h.1M3 18h.1"/></symbol>
   <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></symbol>
@@ -115,8 +108,8 @@
   <symbol id="i-support" viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2m0 4v2c0 2-4 2-7 2"/><rect x="2" y="11" width="4" height="7" rx="2"/><rect x="18" y="11" width="4" height="7" rx="2"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
-  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 3v7h7"/></symbol>
-  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5.3-8 12-8 12S4 15.3 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
 </defs></svg>
 
 <div class="world-backdrop" aria-hidden="true">
@@ -133,85 +126,199 @@
 <header class="site-header reading">
   <a class="brand" href="#home" aria-label="LogicLeap Technologies, home">
     <svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><path d="m19 3-14 15 13 14 14-15-7-7"/><path d="m14 9 5-6 5 5"/></svg>
-    <span>LogicLeap<span class="brand-sub">Technologies</span></span>
+    <span>LogicLeap <span class="brand-sub">Technologies</span></span>
   </a>
-  <nav class="desktop-nav" aria-label="Main navigation"><a href="#capabilities">Capabilities</a><a href="#ai">Applied AI</a><a href="#process">Our process</a></nav>
+  <nav class="desktop-nav" aria-label="Main navigation">
+    <a href="#home" aria-current="location">Studio</a>
+    <a href="#capabilities">Capabilities</a>
+    <a href="#ai">Applied AI</a>
+    <a href="#process">Our process</a>
+  </nav>
   <a class="button primary header-cta" href="#contact">Start a project <svg aria-hidden="true"><use href="#i-up"/></svg></a>
-  <button class="icon-button menu-toggle" id="menuToggle" aria-label="Open navigation" aria-controls="mobileNav" aria-expanded="false"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
-  <nav id="mobileNav" class="mobile-nav" aria-label="Mobile navigation" hidden><a href="#capabilities">Capabilities</a><a href="#ai">Applied AI</a><a href="#process">Our process</a><a href="#contact">Start a project</a><a href="/support.html">Support <svg aria-hidden="true"><use href="#i-up"/></svg></a></nav>
+  <button type="button" class="icon-button menu-toggle" id="menuToggle" aria-label="Open navigation" aria-controls="mobileNav" aria-expanded="false" hidden><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+  <nav id="mobileNav" class="mobile-nav" aria-label="Mobile navigation" hidden>
+    <a href="#home" aria-current="location">Studio</a>
+    <a href="#capabilities">Capabilities</a>
+    <a href="#ai">Applied AI</a>
+    <a href="#process">Our process</a>
+    <a href="#contact">Start a project</a>
+    <a href="/support.html">Support <svg aria-hidden="true"><use href="#i-up"/></svg></a>
+    <label class="motion-preference" hidden>Pause background motion <input type="checkbox" id="pauseMotion"></label>
+  </nav>
 </header>
+
+<template id="sceneCaption">
+  <div class="scene-caption">
+    <div class="scene-title">
+      <span class="scene-route" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="sr-only scene-number"></span>
+      <span class="scene-name"></span>
+      <span class="scene-score"></span>
+    </div>
+    <span class="scene-goal"></span>
+  </div>
+</template>
 
 <main id="main" tabindex="-1">
   <section id="home" class="hero world-section" data-zone="0" aria-labelledby="heroHeading">
     <div class="hero-copy reading">
-      <h1 id="heroHeading">Worlds worth<br>playing.<br><span>Ideas worth<br class="mobile-break"> building.</span></h1>
-      <p class="hero-description">Game engineering, applied AI, and connected software. We bring the code, craft, and curiosity to your next leap.</p>
-      <div class="actions"><a href="#contact" class="button primary">Let’s build something <svg aria-hidden="true"><use href="#i-up"/></svg></a><a href="#capabilities" class="button secondary">Explore our capabilities <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
-      <p class="hero-location">Pune, India <span aria-hidden="true">/</span> Working across time zones</p>
+      <div class="hero-location"><svg aria-hidden="true"><use href="#i-pin"/></svg>Pune, India <span aria-hidden="true"></span> Working worldwide</div>
+      <h1 id="heroHeading">Worlds worth<br class="wide-break"> playing.<br><span>Ideas worth<br class="wide-break"> building.</span></h1>
+      <p class="hero-description">Game engineering, applied AI, and connected software. We work with your team from prototype to launch.</p>
+      <div class="actions">
+        <a href="#contact" class="button primary">Let’s build something <svg aria-hidden="true"><use href="#i-up"/></svg></a>
+        <a href="#capabilities" class="button secondary">Explore our capabilities <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
     </div>
-    <a href="#capabilities" class="scroll-cue reading"><span>Scroll to explore the studio</span><svg aria-hidden="true"><use href="#i-chevron"/></svg></a>
+    <a href="#capabilities" class="scroll-cue reading"><svg aria-hidden="true"><use href="#i-arrow"/></svg>Scroll to explore</a>
   </section>
 
   <section id="capabilities" class="section world-section" data-zone="1" aria-labelledby="capHeading">
     <div class="content-panel reading">
-      <div class="section-intro"><h2 id="capHeading">Your next idea.<br><span>Our kind of challenge.</span></h2><p>From a gameplay problem to a smarter workflow, we help turn a clear goal into software that works.</p></div>
+      <div class="section-label">Capabilities</div>
+      <h2 id="capHeading">What we build<span>.</span></h2>
       <div class="services">
-        <article class="service"><svg class="service-icon"><use href="#i-game"/></svg><h3>Game engineering</h3><p>The systems behind the experience. Gameplay features, production tools, integrations, and technical problem-solving.</p><details><summary>What we can help with <svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><ul><li>Gameplay systems and features</li><li>Technical debugging and reviews</li><li>Production tooling and integrations</li><li>Release and live-service support</li></ul><a href="#contact" data-service="Game engineering" class="text-link">Discuss your game <svg aria-hidden="true"><use href="#i-up"/></svg></a></details></article>
-        <article class="service"><svg class="service-icon"><use href="#i-ai"/></svg><h3>Applied AI</h3><p>Less repetitive work. More room to create. Practical AI tools and automation that fit the way your team works.</p><details><summary>Where AI can help <svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><ul><li>AI-assisted content workflows</li><li>Document and data processing</li><li>Internal workflow automation</li><li>Custom tools and integrations</li></ul><a href="#ai" class="text-link">Explore applied AI <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></details></article>
-        <article class="service"><svg class="service-icon"><use href="#i-cloud"/></svg><h3>Connected software</h3><p>Everything around your product. Websites, applications, APIs, cloud integrations, and the tools that connect them.</p><details><summary>Beyond the game <svg aria-hidden="true"><use href="#i-chevron"/></svg></summary><ul><li>Websites and web applications</li><li>Client portals and internal tools</li><li>APIs and platform integrations</li><li>Cloud deployment support</li></ul><a href="#contact" data-service="Web, apps & cloud" class="text-link">Talk about your product <svg aria-hidden="true"><use href="#i-up"/></svg></a></details></article>
+        <article class="service">
+          <details>
+            <summary>
+              <svg class="service-icon" aria-hidden="true"><use href="#i-game"/></svg>
+              <span><strong>Game engineering</strong><span>Gameplay systems, development tools, and live support.</span></span>
+              <svg class="expand" aria-hidden="true"><use href="#i-plus"/></svg>
+            </summary>
+            <div class="service-body">
+              <p>Bring us a feature you want players to try or a bug you can’t pin down. We can prototype the mechanic, debug your build, integrate platform services, or help prepare a release.</p>
+              <a href="#contact" data-service="Game engineering" class="text-link">Discuss your game <svg aria-hidden="true"><use href="#i-up"/></svg></a>
+            </div>
+          </details>
+        </article>
+        <article class="service">
+          <details>
+            <summary>
+              <svg class="service-icon" aria-hidden="true"><use href="#i-ai"/></svg>
+              <span><strong>Applied AI</strong><span>Tools to sort reports, process documents, and draft replies.</span></span>
+              <svg class="expand" aria-hidden="true"><use href="#i-plus"/></svg>
+            </summary>
+            <div class="service-body">
+              <p>We connect AI tools to the systems your team already uses. You choose which steps to automate, what needs review, and where to send exceptions.</p>
+              <a href="#ai" class="text-link">Explore example workflows <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+          </details>
+        </article>
+        <article class="service">
+          <details>
+            <summary>
+              <svg class="service-icon" aria-hidden="true"><use href="#i-cloud"/></svg>
+              <span><strong>Connected software</strong><span>Websites, mobile apps, APIs, and cloud integrations.</span></span>
+              <svg class="expand" aria-hidden="true"><use href="#i-plus"/></svg>
+            </summary>
+            <div class="service-body">
+              <p>Give players a support site, clients a portal, or your team a dashboard. We build the interface and connect it to the services and data behind it.</p>
+              <a href="#contact" data-service="Web, apps &amp; cloud" class="text-link">Discuss your product <svg aria-hidden="true"><use href="#i-up"/></svg></a>
+            </div>
+          </details>
+        </article>
       </div>
-      <div class="panel-foot"><span>Built for studios, founders, and product teams.</span><a href="#process">See how we work <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+      <a class="text-link" href="/services.html">View all services <svg aria-hidden="true"><use href="#i-up"/></svg></a>
     </div>
-    <div class="world-gap" aria-hidden="true"></div>
   </section>
 
   <section id="ai" class="section world-section" data-zone="2" aria-labelledby="aiHeading">
     <div class="content-panel ai-panel reading">
-      <div class="ai-copy"><h2 id="aiHeading">A little intelligence.<br><span>A lot more possibility.</span></h2><p>Not AI for the sake of AI. A useful tool, a better pipeline, or a repetitive task taken off your plate.</p><p>We start with the work your team is doing, then find the right place for automation—with people still in control.</p><a class="button primary" href="#contact" data-service="AI tools & automation">Put AI to work <svg aria-hidden="true"><use href="#i-up"/></svg></a></div>
-      <div class="workflow"><h3>From busywork to useful work.</h3><ol><li><span class="workflow-dot" aria-hidden="true"></span><div><strong>Understand the task</strong><p>Start with a real workflow and a clear outcome.</p></div></li><li><span class="workflow-dot" aria-hidden="true"></span><div><strong>Connect the pieces</strong><p>Bring your tools, data, and process together.</p></div></li><li><span class="workflow-dot" aria-hidden="true"></span><div><strong>Keep a human in the loop</strong><p>Make review, exceptions, and decisions explicit.</p></div></li></ol><p class="workflow-note"><svg aria-hidden="true"><use href="#i-ai"/></svg> Purpose first. Technology second.</p></div>
+      <div class="section-label">Applied AI</div>
+      <h2 id="aiHeading">AI in your workflow<span>.</span></h2>
+      <p class="intro">See how a tool could handle the first pass and leave the final decision to your team.</p>
+      <div class="example-tabs" role="tablist" aria-label="Example AI workflows" hidden>
+        <button type="button" role="tab" aria-selected="true" id="tabBugs" aria-controls="exampleBugs">Bug reports</button>
+        <button type="button" role="tab" aria-selected="false" id="tabSupport" aria-controls="exampleSupport" tabindex="-1">Support</button>
+        <button type="button" role="tab" aria-selected="false" id="tabDocs" aria-controls="exampleDocs" tabindex="-1">Documents</button>
+      </div>
+      <div class="examples">
+        <div class="workflow" id="exampleBugs" role="tabpanel" aria-labelledby="tabBugs" tabindex="0">
+          <ol>
+            <li><strong>Players report a crash</strong><p>Several players say the game closes after the tutorial.</p></li>
+            <li><strong>AI groups similar reports</strong><p>It drafts one ticket with device details, build numbers, and the steps players described.</p></li>
+            <li><strong>QA verifies the issue</strong><p>A tester reproduces the crash and sets the priority.</p></li>
+          </ol>
+        </div>
+        <div class="workflow" id="exampleSupport" role="tabpanel" aria-labelledby="tabSupport" tabindex="0" inert>
+          <ol>
+            <li><strong>A player asks for help</strong><p>Their progress is missing after a device change.</p></li>
+            <li><strong>AI prepares a reply</strong><p>It finds the relevant account recovery steps in your help articles and drafts a response.</p></li>
+            <li><strong>Support reviews and sends</strong><p>An agent checks the details and edits the reply before sending it.</p></li>
+          </ol>
+        </div>
+        <div class="workflow" id="exampleDocs" role="tabpanel" aria-labelledby="tabDocs" tabindex="0" inert>
+          <ol>
+            <li><strong>A new brief arrives</strong><p>A client shares requirements across several documents.</p></li>
+            <li><strong>AI extracts the key details</strong><p>It lists platforms, deliverables, and dates, then flags conflicting requirements.</p></li>
+            <li><strong>A producer checks the scope</strong><p>They confirm the details with the client before planning the work.</p></li>
+          </ol>
+        </div>
+      </div>
+      <a class="button primary" href="#contact" data-service="AI tools &amp; automation">Discuss your workflow <svg aria-hidden="true"><use href="#i-up"/></svg></a>
     </div>
-    <div class="world-gap" aria-hidden="true"></div>
   </section>
 
   <section id="process" class="section world-section" data-zone="3" aria-labelledby="processHeading">
     <div class="content-panel reading">
-      <div class="section-intro"><h2 id="processHeading">A clear path<br><span>from idea to live.</span></h2><p>A shared plan, reviewable progress, and a clear conversation about what comes next.</p></div>
+      <div class="section-label">Our process</div>
+      <h2 id="processHeading">From idea to launch<span>.</span></h2>
       <ol class="process-steps">
-        <li><svg aria-hidden="true"><use href="#i-light"/></svg><h3>Idea</h3><p>Tell us what you want to build, fix, or make easier.</p></li>
-        <li><svg aria-hidden="true"><use href="#i-scope"/></svg><h3>Scope</h3><p>Agree on deliverables, assumptions, and a practical plan.</p></li>
-        <li><svg aria-hidden="true"><use href="#i-code"/></svg><h3>Build</h3><p>Work in reviewable steps. Test early. Talk openly.</p></li>
-        <li><svg aria-hidden="true"><use href="#i-launch"/></svg><h3>Launch</h3><p>Prepare the release, deployment, or handover.</p></li>
-        <li><svg aria-hidden="true"><use href="#i-support"/></svg><h3>Support</h3><p>Keep the next improvement in sight.</p></li>
+        <li><svg aria-hidden="true"><use href="#i-light"/></svg><div><h3>Start with the problem</h3><p>Show us what exists and what you want to change.</p></div></li>
+        <li><svg aria-hidden="true"><use href="#i-scope"/></svg><div><h3>Agree on scope</h3><p>We define the deliverables, timeline, and first milestone together.</p></div></li>
+        <li><svg aria-hidden="true"><use href="#i-code"/></svg><div><h3>Build and test</h3><p>Try a working version early and give feedback as we build.</p></div></li>
+        <li><svg aria-hidden="true"><use href="#i-launch"/></svg><div><h3>Release or hand over</h3><p>We help deploy the software or hand it over with documentation.</p></div></li>
+        <li><svg aria-hidden="true"><use href="#i-support"/></svg><div><h3>Support the release</h3><p>Plan fixes and improvements around what users encounter.</p></div></li>
       </ol>
-      <div class="audience-row"><p>One focused feature.<br>A whole new product.<br><strong>A good place to start either way.</strong></p><div class="audiences"><span>Game studios</span><span>Founders</span><span>Businesses</span><span>Product teams</span></div></div>
+      <a class="text-link" href="#contact">Plan your first milestone <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
-    <div class="world-gap" aria-hidden="true"></div>
   </section>
 
   <section id="contact" class="section world-section" data-zone="4" aria-labelledby="contactHeading">
     <div class="content-panel contact-panel reading">
-      <div class="contact-copy"><h2 id="contactHeading">Let’s make<br><span>your next leap.</span></h2><p>A game, a tool, a new product—or a specific problem that needs solving. Start with what you know.</p><a class="text-link" href="/contact.html">Go straight to our contact page <svg aria-hidden="true"><use href="#i-up"/></svg></a><p class="contact-note">Already working with us?<br><a href="/support.html">Get support <svg aria-hidden="true"><use href="#i-up"/></svg></a></p></div>
+      <div class="section-label">Start a project</div>
+      <h2 id="contactHeading">Tell us your idea<span>.</span></h2>
+      <p class="intro">Draft a brief here, or <a href="/contact.html">contact us directly <svg aria-hidden="true"><use href="#i-up"/></svg></a></p>
       <form id="briefForm" novalidate>
         <fieldset id="briefFields" disabled>
-        <h3>A useful starting point.</h3>
-        <div class="form-pair"><div><label for="briefName">Your name <span>(optional)</span></label><input id="briefName" name="name" autocomplete="name" maxlength="100" placeholder="How should we address you?"></div><div><label for="briefEmail">Your email <span>(optional)</span></label><input id="briefEmail" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@yourstudio.com" aria-describedby="emailError"><span id="emailError" class="field-error" hidden>Enter a valid email, or leave this blank.</span></div></div>
-        <label for="briefType">What are we building?</label><select id="briefType" name="type"><option>Game engineering</option><option>AI tools & automation</option><option>Web, apps & cloud</option><option>A bit of everything</option></select>
-        <label for="briefIdea">Your idea or challenge</label><textarea id="briefIdea" name="idea" rows="4" required maxlength="5000" placeholder="What should it do? Who is it for? What’s the current state?" aria-describedby="ideaError"></textarea><span id="ideaError" class="field-error" hidden>A sentence about your project is enough to start.</span>
-        <label for="briefTiming">Timeline or constraints <span>(optional)</span></label><input id="briefTiming" name="timing" maxlength="250" placeholder="A deadline, platform, or anything we should know">
-        <button class="button primary submit-brief" type="submit">Create project brief <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
-        <p class="privacy-note">Nothing is sent automatically. Your details stay in this tab until you choose to copy, save, or send them.</p>
-        <div id="briefResult" class="brief-result" hidden><h4>Your brief is ready.</h4><p>Copy or save it, then share it through our contact page. No information has been submitted.</p><label class="sr-only" for="briefPreview">Generated project brief</label><textarea id="briefPreview" readonly rows="8"></textarea><div class="actions"><button type="button" class="button secondary" id="copyBrief"><svg aria-hidden="true"><use href="#i-copy"/></svg> Copy brief</button><button type="button" class="button secondary" id="saveBrief"><svg aria-hidden="true"><use href="#i-download"/></svg> Save .txt</button></div><a class="text-link" href="/contact.html">Open contact page <svg aria-hidden="true"><use href="#i-up"/></svg></a><p id="briefStatus" role="status"></p></div>
+          <legend class="sr-only">Project brief</legend>
+          <label for="briefType">What are we building?</label>
+          <select id="briefType" name="type"><option>Game engineering</option><option>AI tools &amp; automation</option><option>Web, apps &amp; cloud</option><option>A bit of everything</option></select>
+          <label for="briefIdea">Your idea or challenge</label>
+          <textarea id="briefIdea" name="idea" rows="3" required maxlength="5000" placeholder="What should players be able to do? What works so far?" aria-describedby="ideaError"></textarea>
+          <span id="ideaError" class="field-error" hidden>Describe your project in at least three characters.</span>
+          <label for="briefTiming">Timeline or constraints <span>(optional)</span></label>
+          <input id="briefTiming" name="timing" maxlength="250" placeholder="Target date, platforms, or budget">
+          <div class="form-pair">
+            <div><label for="briefName">Your name <span>(optional)</span></label><input id="briefName" name="name" autocomplete="name" maxlength="100" placeholder="Name"></div>
+            <div><label for="briefEmail">Your email <span>(optional)</span></label><input id="briefEmail" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@studio.com" aria-describedby="emailError"><span id="emailError" class="field-error" hidden>Enter a valid email, or leave this blank.</span></div>
+          </div>
+          <button class="button primary submit-brief" type="submit">Create project brief <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <p class="privacy-note">Your brief stays in this tab. You decide when to copy, save, or share it.</p>
+          <div id="briefResult" class="brief-result" hidden>
+            <h3 tabindex="-1">Your brief is ready.</h3>
+            <p>Copy the text or save the file, then open the contact page to email it to us.</p>
+            <label class="sr-only" for="briefPreview">Generated project brief</label>
+            <textarea id="briefPreview" readonly rows="13"></textarea>
+            <div class="actions">
+              <button type="button" class="button secondary" id="copyBrief"><svg aria-hidden="true"><use href="#i-copy"/></svg> Copy brief</button>
+              <button type="button" class="button secondary" id="saveBrief"><svg aria-hidden="true"><use href="#i-download"/></svg> Save .txt</button>
+            </div>
+            <p id="briefStatus" role="status"></p>
+            <a class="button primary" href="/contact.html" target="_blank" rel="noopener">Open contact page <span class="sr-only">(opens in a new tab)</span><svg aria-hidden="true"><use href="#i-up"/></svg></a>
+          </div>
         </fieldset>
       </form>
+      <noscript><p>To share your idea without the brief builder, use the business email on our <a href="/contact.html">contact page</a>.</p></noscript>
+      <div class="contact-note">Need help with an existing product? <a href="/support.html">Get support <svg aria-hidden="true"><use href="#i-up"/></svg></a></div>
     </div>
   </section>
 </main>
 
 <footer class="site-footer reading">
-  <a class="brand" href="#home"><svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><path d="m19 3-14 15 13 14 14-15-7-7"/><path d="m14 9 5-6 5 5"/></svg><span>LogicLeap<span class="brand-sub">Technologies</span></span></a>
+  <a class="brand" href="#home"><svg class="brand-mark" viewBox="0 0 36 36" aria-hidden="true"><path d="m19 3-14 15 13 14 14-15-7-7"/><path d="m14 9 5-6 5 5"/></svg><span>LogicLeap <span class="brand-sub">Technologies</span></span></a>
   <p>LogicLeap Technologies Private Limited<br>Pune, Maharashtra, India</p>
-  <nav aria-label="Company, legal and support"><a href="/services.html">Services</a><a href="/refund-policy.html">Refund policy</a><a href="/data-deletion.html">Data deletion</a><a href="/security.html">Security</a><a href="/privacy-policy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/support.html">Support</a></nav>
-  <p class="footer-signoff">Made of logic. Driven by imagination.</p>
+  <nav aria-label="Company, legal and support"><a href="/services.html">Services</a><a href="/contact.html">Contact</a><a href="/support.html">Support</a><a href="/privacy-policy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/refund-policy.html">Refund policy</a><a href="/data-deletion.html">Data deletion</a><a href="/security.html">Security</a></nav>
 </footer>
 
 </body>

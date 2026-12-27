@@ -30,9 +30,17 @@ function absoluteUrl(value, pageUrl) {
   return new URL(value, pageUrl).toString();
 }
 
+// These pages ship with edited Markdown covering interactions that HTML
+// conversion cannot describe (the flight controls, tabs and brief handoff).
+const authored = new Set(["index.html", "services.html", "contact.html"]);
 const fullSite = [];
 
 for (const htmlFile of pages) {
+  if (authored.has(htmlFile)) {
+    const companion = new URL(basename(htmlFile, ".html") + ".md", root);
+    fullSite.push(await readFile(companion, "utf8"));
+    continue;
+  }
   const html = await readFile(new URL(htmlFile, root), "utf8");
   const $ = cheerio.load(html);
   const canonical = $("link[rel='canonical']").attr("href")

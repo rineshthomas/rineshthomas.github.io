@@ -14,9 +14,13 @@
 .world-backdrop .landscape {
   position: absolute;
   inset: 0;
+  /* Keep the tops of the crane and lighthouse below the solid masthead. */
+  top: var(--header);
+  height: calc(100% - var(--header));
   opacity: 0;
 }
-.world-backdrop .landscape img { opacity: 0; transition: opacity .28s ease-out; }
+.world-backdrop .landscape img { object-position: 96% 12%; opacity: 0; transition: opacity .26s var(--ease-out); }
+.world-backdrop [data-zone="4"] img { object-position: 96% top; }
 .world-backdrop .landscape.decoded img { opacity: 1; }
 .world-backdrop .world-tint { z-index: 5; }
 @media (prefers-reduced-motion: reduce) {

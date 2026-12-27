@@ -74,6 +74,11 @@
       return {el, left: r.left + scrollX, right: r.right + scrollX, top: r.top + scrollY, bottom: r.bottom + scrollY};
     });
     for (const g of groups) {
+      if (g.block.closest('[hidden], [inert]')) {
+        g.rows = [];
+        reset(g);
+        continue;
+      }
       const block = g.block.getBoundingClientRect();
       const style = getComputedStyle(g.block);
       g.left = block.left + scrollX + (parseFloat(style.paddingLeft) || 0);

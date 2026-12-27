@@ -1,20 +1,23 @@
 (() => {
   'use strict';
-  const $=id=>document.getElementById(id);
-  const menu = $('mobileNav');
-  const menuToggle = $('menuToggle');
+
+  const byId = id => document.getElementById(id);
+  const header = document.querySelector('.site-header');
+  const menu = byId('mobileNav');
+  const menuToggle = byId('menuToggle');
   const signalLayout = () => document.dispatchEvent(new Event('worldlayoutchange'));
+  const compact = matchMedia('(max-width: 850px)');
 
   function setMenu(open) {
+    if (open === !menu.hidden) return;
     menu.hidden = !open;
     menuToggle.setAttribute('aria-expanded', String(open));
     menuToggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
     menuToggle.querySelector('use').setAttribute('href', open ? '#i-close' : '#i-menu');
     document.dispatchEvent(new CustomEvent('worldlock', {detail: open}));
-    signalLayout();
   }
+  menuToggle.hidden = false;
   menuToggle.addEventListener('click', () => setMenu(menu.hidden));
-  menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenu(false)));
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !menu.hidden) {
       setMenu(false);
@@ -22,34 +25,155 @@
     }
   });
   document.addEventListener('click', event => {
-    if (!menu.hidden && !menu.contains(event.target) && !menuToggle.contains(event.target)) setMenu(false);
+    if (menu.hidden || menuToggle.contains(event.target)) return;
+    if (!menu.contains(event.target) || event.target.closest('a')) setMenu(false);
   });
-  addEventListener('resize',()=>{if(innerWidth>850&&!menu.hidden)setMenu(false);},{passive:true});
-  const zoneIds=['home','capabilities','ai','process','contact'];
-  document.addEventListener('worldzonechange',e=>document.querySelectorAll('.desktop-nav a,.mobile-nav a').forEach(a=>{if(a.hash==='#'+zoneIds[e.detail.zone])a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');}));
-  document.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',signalLayout));
-  document.querySelectorAll('[data-service]').forEach(a=>a.addEventListener('click',()=>{$('briefType').value=a.dataset.service;}));
-  const form=$('briefForm'),email=$('briefEmail'),idea=$('briefIdea'),result=$('briefResult'),preview=$('briefPreview');
-  let latestBrief='';
-  function validate(){
-    const emailBad=email.value.trim()!==''&&!email.validity.valid,ideaBad=idea.value.trim().length<3;
-    $('emailError').hidden=!emailBad;$('ideaError').hidden=!ideaBad;
-    email.setAttribute('aria-invalid',String(emailBad));idea.setAttribute('aria-invalid',String(ideaBad));
-    signalLayout();if(emailBad){email.focus();return false;}if(ideaBad){idea.focus();return false;}return true;
+  document.addEventListener('focusin', event => {
+    if (!menu.hidden && !header.contains(event.target)) setMenu(false);
+  });
+  compact.addEventListener('change', () => setMenu(false));
+  const shadeHeader = () => header.classList.toggle('scrolled', scrollY > 8);
+  shadeHeader();
+  addEventListener('scroll', shadeHeader, {passive: true});
+
+  const sections = document.querySelectorAll('.world-section');
+  const links = header.querySelectorAll('nav a[href^="#"], .header-cta');
+  function markSection(zone) {
+    for (const link of links) {
+      if (link.hash === '#' + sections[zone].id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
   }
-  form.addEventListener('submit',e=>{
-    e.preventDefault();if(!validate())return;
-    latestBrief=['PROJECT BRIEF — LOGICLEAP TECHNOLOGIES','',`Name: ${$('briefName').value.trim()||'Not provided'}`,`Email: ${email.value.trim()||'Not provided'}`,`Project: ${$('briefType').value}`,'','IDEA / CHALLENGE',idea.value.trim(),'','TIMELINE / CONSTRAINTS',$('briefTiming').value.trim()||'To discuss'].join('\n');
-    preview.value=latestBrief;result.hidden=false;$('briefStatus').textContent='Brief created locally. Nothing has been sent.';signalLayout();
-    result.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
+  markSection(window.logicWorld?.snapshot().zone ?? 0);
+  document.addEventListener('worldzonechange', event => markSection(event.detail.zone));
+  document.querySelectorAll('details').forEach(item => item.addEventListener('toggle', signalLayout));
+
+  // Only the active example is in the tab order. Tab-list arrows belong to
+  // the example selector, even though the same keys steer on the playfield.
+  const tabList = document.querySelector('.example-tabs');
+  const tabs = [...tabList.querySelectorAll('[role="tab"]')];
+  function chooseExample(selected) {
+    for (const tab of tabs) {
+      const active = tab === selected;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      byId(tab.getAttribute('aria-controls')).inert = !active;
+    }
+    signalLayout();
+  }
+  tabs.forEach(tab => tab.addEventListener('click', () => chooseExample(tab)));
+  tabList.addEventListener('keydown', event => {
+    const index = tabs.indexOf(event.target);
+    const next = {
+      ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+      ArrowRight: (index + 1) % tabs.length,
+      Home: 0, End: tabs.length - 1
+    }[event.key];
+    if (next === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    chooseExample(tabs[next]);
+    tabs[next].focus();
   });
-  [email,idea].forEach(el=>el.addEventListener('input',()=>{if(el.getAttribute('aria-invalid')==='true'){el.removeAttribute('aria-invalid');$(el===email?'emailError':'ideaError').hidden=true;}if(!result.hidden){result.hidden=true;latestBrief='';signalLayout();}}));
-  form.addEventListener('input',e=>{if(e.target!==preview&&!result.hidden){result.hidden=true;latestBrief='';signalLayout();}});
-  $('copyBrief').addEventListener('click',async()=>{
-    if(!latestBrief)return;
-    try{if(!navigator.clipboard||!window.isSecureContext)throw new Error('Clipboard unavailable');await navigator.clipboard.writeText(latestBrief);$('briefStatus').textContent='Copied. Paste the brief into your message to LogicLeap.';}
-    catch{preview.focus();preview.select();$('briefStatus').textContent='Automatic copy is unavailable here. Your brief is selected: use Copy from your device’s menu, or save the .txt file.';}
+  tabList.hidden = false;
+
+  const form = byId('briefForm');
+  const service = byId('briefType');
+  const email = byId('briefEmail');
+  const idea = byId('briefIdea');
+  const result = byId('briefResult');
+  const preview = byId('briefPreview');
+  const status = byId('briefStatus');
+  const prompts = {
+    'Game engineering': idea.placeholder,
+    'AI tools & automation': 'Which task takes too long? What should your team review?',
+    'Web, apps & cloud': 'Who will use it? Which platforms or services should it connect to?',
+    'A bit of everything': 'What do you want to build or fix? What exists today?'
+  };
+
+  function updatePrompt() {
+    idea.placeholder = prompts[service.value];
+  }
+  function invalidateBrief() {
+    if (result.hidden) return;
+    result.hidden = true;
+    status.textContent = '';
+    preview.value = '';
+    signalLayout();
+  }
+  document.querySelectorAll('[data-service]').forEach(link => {
+    link.addEventListener('click', () => {
+      if (service.value !== link.dataset.service) {
+        service.value = link.dataset.service;
+        updatePrompt();
+        invalidateBrief();
+      }
+    });
   });
-  $('saveBrief').addEventListener('click',()=>{if(!latestBrief)return;const url=URL.createObjectURL(new Blob([latestBrief],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='logicleap-project-brief.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);$('briefStatus').textContent='The brief has been saved as a text file. Nothing has been sent.';});
-  $('briefFields').disabled=false;
+  function setError(field, invalid) {
+    byId(field.getAttribute('aria-describedby')).hidden = !invalid;
+    if (invalid) field.setAttribute('aria-invalid', 'true');
+    else field.removeAttribute('aria-invalid');
+  }
+  form.addEventListener('input', event => {
+    const field = event.target;
+    if (field === preview) return;
+    if (field === email || field === idea) setError(field, false);
+    invalidateBrief();
+  });
+  service.addEventListener('change', () => {
+    updatePrompt();
+    invalidateBrief();
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const ideaBad = idea.value.trim().length < 3;
+    const emailBad = !email.validity.valid;
+    setError(idea, ideaBad);
+    setError(email, emailBad);
+    if (ideaBad || emailBad) {
+      invalidateBrief();
+      (ideaBad ? idea : email).focus();
+      return;
+    }
+    preview.value = [
+      'PROJECT BRIEF — LOGICLEAP TECHNOLOGIES', '',
+      'Name: ' + (byId('briefName').value.trim() || 'Not provided'),
+      'Email: ' + (email.value.trim() || 'Not provided'),
+      'Project: ' + service.value, '',
+      'IDEA / CHALLENGE', idea.value.trim(), '',
+      'TIMELINE / CONSTRAINTS', byId('briefTiming').value.trim() || 'To discuss'
+    ].join('\n');
+    result.hidden = false;
+    status.textContent = 'Brief created locally. Nothing has been sent.';
+    signalLayout();
+    result.querySelector('h3').focus({preventScroll: true});
+    result.scrollIntoView({block: 'start', behavior: event.submitter?.matches(':focus-visible') ? 'instant' : 'auto'});
+  });
+  byId('copyBrief').addEventListener('click', async () => {
+    const text = preview.value;
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (text === preview.value) status.textContent = 'Copied. Paste your brief into your email to LogicLeap.';
+    } catch {
+      if (text !== preview.value) return;
+      preview.focus();
+      preview.select();
+      status.textContent = 'Your brief is selected. Use Copy in your device’s menu or save the text file.';
+    }
+  });
+  byId('saveBrief').addEventListener('click', () => {
+    if (!preview.value) return;
+    const url = URL.createObjectURL(new Blob([preview.value], {type: 'text/plain;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'logicleap-project-brief.txt';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    status.textContent = 'Download requested. Nothing has been sent.';
+  });
+  byId('briefFields').disabled = false;
+  updatePrompt();
 })();

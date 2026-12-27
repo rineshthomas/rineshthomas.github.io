@@ -6,7 +6,7 @@
   const fixedChrome = [...document.querySelectorAll('.site-header, #mobileNav, .skip')];
   const control = 'a, button, input, textarea, select, summary, [contenteditable="true"]';
   const surface = '.button, button, input, textarea, select';
-  const blocked = `${control}, [hidden], .sr-only, script, style, template, svg`;
+  const blocked = `${control}, [hidden], [inert], .scene-caption, .sr-only, script, style, template, svg`;
   const range = document.createRange();
   let pageRects = [];
   let visible = [];
@@ -59,7 +59,7 @@
         range.selectNodeContents(node);
         include(range.getClientRects(), 5);
       }
-      for (const item of root.querySelectorAll(control + ', svg')) {
+      for (const item of root.querySelectorAll(control + ', svg, .scene-title, .scene-goal')) {
         if (item.closest('[hidden], .sr-only') || item.parentElement.closest(control)) continue;
         include(item.getClientRects(), item.matches(':focus-visible') ? 9 : 5);
       }
@@ -125,7 +125,14 @@
 
   const sizes = new ResizeObserver(invalidate);
   for (const item of [main, footer, ...document.querySelectorAll('.world-section'), ...fixedChrome]) sizes.observe(item);
-  const content = new MutationObserver(invalidate);
+  document.addEventListener('DOMContentLoaded', () => {
+    for (const part of main.querySelectorAll('.scene-title, .scene-goal')) sizes.observe(part);
+  });
+  // A score update changes text but usually leaves the caption's two
+  // reserved rectangles intact. Don't move the pickups on each collection.
+  const content = new MutationObserver(records => {
+    if (records.some(record => !record.target.parentElement?.closest('.scene-caption'))) invalidate();
+  });
   const options = {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['open', 'hidden']};
   content.observe(main, options);
   content.observe(footer, options);

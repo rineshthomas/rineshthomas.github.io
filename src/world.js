@@ -31,22 +31,25 @@
     core:    {cell: 5, size: 43, color: '#ffe18b', points: 30},
     mine:    {cell: 6, size: 50, color: '#ff926e'},
     gate:    {cell: 7, size: 83, color: '#a6ffdb', points: 75},
-    ship:    {cell: 8, size: 62, color: '#96ecff'}
+    ship:    {cell: 8, size: 66, color: '#96ecff'}
   };
   const chapters = [
-    {name: 'Portal approach', goal: 'Gather crystals and catch the clockwork fireflies.', items: ['crystal','firefly','crystal','crystal','firefly','crystal']},
-    {name: 'The build field', goal: 'Pulse open the salvage pods and catch their cargo.', items: ['pod','core','pod','crystal','pod','firefly','mine']},
-    {name: 'The neural grove', goal: 'Follow the lit relay to complete the constellation.', items: ['relay','relay','relay','relay','relay','mine']},
-    {name: 'Orbital passage', goal: 'Break the meteors, gather their shards and dodge the mines.', items: ['meteor','crystal','meteor','firefly','meteor','mine','mine']},
-    {name: 'Home beacon', goal: 'Gather three star cores and fly through the open gate.', items: ['core','core','core','gate','mine']}
+    {name: 'Portal approach', collect: 'Catch crystals and fireflies', items: ['crystal','firefly','crystal','crystal','firefly','crystal']},
+    {name: 'The build field', goal: 'Pulse near pods and collect their cargo.', collect: 'Gather the remaining cargo', items: ['pod','core','pod','crystal','pod','firefly','mine']},
+    {name: 'The neural grove', items: ['relay','relay','relay','relay','relay','mine']},
+    {name: 'Orbital passage', goal: 'Pulse to split meteors. Dodge the mines.', collect: 'Collect the shards and firefly', items: ['meteor','crystal','meteor','firefly','meteor','mine','mine']},
+    {name: 'Home beacon', collect: 'Collect star cores to dock', items: ['core','core','core','gate','mine']}
   ];
   const anchorSets = [
-    [[.75,.3],[.88,.52],[.61,.65],[.87,.77],[.47,.81],[.54,.4]],
-    [[.18,.34],[.46,.25],[.73,.42],[.32,.8],[.76,.77],[.1,.66],[.53,.61]],
-    [[.18,.72],[.32,.31],[.51,.55],[.7,.29],[.85,.67],[.48,.83]],
-    [[.15,.41],[.35,.25],[.64,.32],[.84,.73],[.47,.81],[.73,.56],[.26,.65]],
-    [[.21,.33],[.48,.73],[.83,.32],[.74,.63],[.32,.54]]
+    [[.71,.31],[.86,.58],[.57,.67],[.86,.75],[.44,.8],[.53,.405]],
+    [[.635,.28],[.79,.25],[.89,.48],[.66,.55],[.76,.75],[.49,.66],[.56,.4]],
+    [[.64,.66],[.71,.34],[.79,.53],[.91,.28],[.88,.74],[.56,.46]],
+    [[.61,.34],[.77,.23],[.9,.43],[.85,.72],[.65,.72],[.77,.55],[.51,.61]],
+    [[.62,.29],[.69,.72],[.88,.36],[.83,.61],[.6,.53]]
   ];
+  // On phones the space to play is above the copy and beside the actions.
+  const phonePortal = [[.69,.4],[.75,.81],[.29,.77],[.87,.2],[.19,.83],[.86,.33]];
+  const compactField = [[.15,.32],[.42,.08],[.72,.54],[.39,.89],[.88,.1],[.85,.95],[.56,.56]];
   function makeScenes() {
     return chapters.map((chapter, zone) => ({
       targets: chapter.items.map((kind, i) => ({
@@ -69,16 +72,19 @@
     paused: motionPreference === 'paused', suspended: false,
     quality: preference('ll-quality') || 'auto', time: 0
   };
-  let scenes = makeScenes();
+  const scenes = makeScenes();
   let encounters = [scenes[0]], encounterTargets = scenes[0].targets;
   let destinationPosition = 0, lastJourneyFrame = 0, journeyReady = false;
   let width = innerWidth, height = innerHeight, scale = 1, dpr = 1;
-  const ship = {x: width * .79, y: height * .54, vx: 0, vy: 0, angle: -.22, turnRate: 0, bank: 0};
+  let patrolX = 0, patrolY = 0;
+  const header = document.querySelector('.site-header');
+  let headerHeight = 0, hasFlown = false;
+  const ship = {x: 0, y: 0, vx: 0, vy: 0, angle: -.22, turnRate: 0, bank: 0};
   const keys = new Set();
   let destination = null, tapPulse = false, playing = false;
   let finger = null, tapPoint = null, ignoreTouchClick = false;
   let uiOpen = false, editingFocus = false, layoutDirty = true, placeDirty = true;
-  let raf = 0, lastFrame = 0, accumulator = 0, lastPulse = -Infinity, shield = 0;
+  let raf = 0, lastFrame = 0, accumulator = 0, lastPulse = -Infinity, activeUntil = 0, shield = 0;
   let lastTrail = 0, trail = [], rings = [], sparks = [];
   const scene = () => scenes[state.zone];
   const lowPower = () => state.quality === 'low' || (state.quality === 'auto' && (width < 650 || navigator.connection?.saveData || navigator.hardwareConcurrency <= 4));
@@ -90,8 +96,53 @@
   const nextRelay = zone => scenes[zone].targets.find(t => t.kind === 'relay' && !t.taken);
   const gateOpen = zone => scenes[zone].targets.every(t => t.kind !== 'core' || t.taken);
 
+  // Captions belong to the landscape beside each section. Only update them
+  // when something changes, never on the animation clock or while scrolling.
+  const touchInput = matchMedia('(pointer: coarse)');
+  const pauseMotion = element('pauseMotion');
+  const captions = sections.map((section, index) => {
+    const caption = element('sceneCaption').content.firstElementChild.cloneNode(true);
+    const nodes = [...caption.querySelectorAll('.scene-route i')];
+    nodes[index].classList.add('here');
+    caption.querySelector('.scene-number').textContent = 'World ' + (index + 1) + ' of ' + chapters.length;
+    caption.querySelector('.scene-name').textContent = chapters[index].name;
+    section.append(caption);
+    return {nodes, goal: caption.querySelector('.scene-goal'), score: caption.querySelector('.scene-score')};
+  });
+  function updateCaptions() {
+    pauseMotion.checked = state.paused;
+    const completed = scenes.filter(s => s.complete).length;
+    const score = state.score ? state.score + ' pts' : '';
+    captions.forEach((caption, zone) => {
+      const remaining = goalTargets(zone).filter(t => !t.taken);
+      let goal = chapters[zone].goal;
+      if (state.paused) goal = touchInput.matches ? 'Paused. Tap the scene to resume.' : 'Paused. Press P to resume.';
+      else if (completed === chapters.length) goal = 'All five worlds complete. Welcome home!';
+      else if (scenes[zone].complete) goal = 'Chapter complete · ' + completed + ' of 5 worlds cleared';
+      else if (zone === 0 && remaining.length === chapters[zone].items.length) {
+        goal = touchInput.matches ? 'Tap to fly and pulse · Hold and drag to steer' : 'Move to fly · Click to pulse · P to pause';
+      } else if (zone === 4 && gateOpen(zone)) goal = 'Gate open. Fly through to dock.';
+      else if (zone === 2) {
+        const total = goalTargets(zone).length;
+        goal = 'Fly to the lit relay · ' + (total - remaining.length) + ' of ' + total + ' linked';
+      } else if (!remaining.some(t => t.kind === 'pod' || t.kind === 'meteor')) {
+        const count = remaining.filter(t => t.kind !== 'gate').length;
+        goal = chapters[zone].collect + ' · ' + count + ' left';
+      }
+      if (caption.goal.textContent !== goal) caption.goal.textContent = goal;
+      if (caption.score.textContent !== score) caption.score.textContent = score;
+      caption.nodes.forEach((node, i) => node.classList.toggle('done', scenes[i].complete));
+    });
+  }
+  pauseMotion.closest('label').hidden = false;
+  pauseMotion.addEventListener('change', () => pause(pauseMotion.checked));
+  touchInput.addEventListener('change', updateCaptions);
+  updateCaptions();
+
   function activate() {
     if (!canFly()) return false;
+    activeUntil = performance.now() + 1200;
+    hasFlown = true;
     playing = true;
     request();
     return true;
@@ -118,18 +169,19 @@
     state.paused = paused;
     savePreference('ll-motion', paused ? 'paused' : 'on');
     clearInput();
+    updateCaptions();
     request();
   }
 
   const visibleRects = selector => [...document.querySelectorAll(selector)]
     .map(node => node.getBoundingClientRect())
     .filter(box => box.width && box.height && box.bottom > 0 && box.top < height);
-  const controlRects = () => visibleRects(interactive + ', .site-header');
+  const controlRects = () => visibleRects(interactive + ', .site-header, .scene-title, .scene-goal');
   const meetsControl = (x, y, padX, padY, boxes) => boxes.some(box =>
     x >= box.left - padX && x <= box.right + padX && y >= box.top - padY && y <= box.bottom + padY);
 
   function driftExtent(kind) {
-    if (kind === 'firefly' || kind === 'mine') return [Math.min(width * .06, 70), 21 * scale];
+    if (kind === 'firefly' || kind === 'mine') return [patrolX, patrolY];
     return [(kind === 'meteor' ? 23 : 4) * scale, (kind === 'gate' ? 3 : 8) * scale];
   }
 
@@ -138,7 +190,13 @@
   function placeTargets(encounter) {
     const boxes = window.logicReadingSpace?.rects() || visibleRects(layoutElements);
     const controls = controlRects();
-    const previous = [];
+    const previous = playing ? [] : [{x: ship.x, y: ship.y, pad: art.ship.size * scale * .4, dx: 0, dy: 0}];
+    let anchors = anchorSets[encounter.zone];
+    if (width < 650 && encounter.zone === 0) anchors = phonePortal;
+    if (width <= 850 && encounter.zone !== 0) {
+      const space = captions[encounter.zone].goal.parentElement.offsetHeight;
+      anchors = compactField.map(([u, v]) => [u, (headerHeight + 32 + v * (space - 112)) / height]);
+    }
     for (const target of encounter.targets) {
       if (target.taken) continue;
       const {kind} = target;
@@ -146,12 +204,27 @@
       const padX = driftX + 26, padY = driftY + 26;
       const [currentX, currentY] = target.goal || target.anchor;
       const padding = art[kind].size * scale * .52;
+      // Reserve each object's entire drift path. Two clear starting points
+      // can otherwise turn into a mine sitting on top of the next lit relay.
+      const remember = (x, y) => previous.push({x, y, pad: padding, dx: driftX, dy: driftY});
+      function crowding(x, y) {
+        let penalty = 0;
+        for (const p of previous) {
+          const dx = Math.max(0, Math.abs(p.x - x) - p.dx - driftX);
+          const dy = Math.max(0, Math.abs(p.y - y) - p.dy - driftY);
+          const overlap = p.pad + padding + 8 - Math.hypot(dx, dy);
+          if (overlap > 0) penalty += 5 + overlap;
+        }
+        return penalty;
+      }
       if (!placeDirty && encounter.placed && !meetsControl(currentX * width, currentY * height, padX, padY, controls) &&
-          !meetsControl(currentX * width, currentY * height, driftX + padding, driftY + padding, boxes)) {
-        previous.push({x: currentX * width, y: currentY * height});
+          !meetsControl(currentX * width, currentY * height, driftX + padding, driftY + padding, boxes) &&
+          !crowding(currentX * width, currentY * height)) {
+        remember(currentX * width, currentY * height);
         continue;
       }
-      const [u, v] = target.drop ? target.anchor : anchorSets[encounter.zone][target.id];
+      const [u, v] = target.drop ? target.anchor : anchors[target.id];
+      const justDropped = target.drop && !target.goal;
       let bestCost = Infinity, foundClear = false;
       function consider(x, y, offset) {
         x = clamp(x, padding, width - padding);
@@ -161,9 +234,8 @@
         const overlap = boxes.reduce((area, box) => area +
           Math.max(0, Math.min(x + padding, box.right) - Math.max(x - padding, box.left)) *
           Math.max(0, Math.min(y + padding, box.bottom) - Math.max(y - padding, box.top)), 0);
-        const crowd = previous.some(p => Math.hypot(p.x - x, p.y - y) < padding * 2.7);
         const touchesCopy = meetsControl(x, y, driftX + padding, driftY + padding, boxes);
-        const cost = (touchesCopy ? 25 : 0) + overlap / (padding * padding) + (crowd ? 5 : 0) + offset;
+        const cost = (touchesCopy ? 25 : 0) + overlap / (padding * padding) + crowding(x, y) + offset;
         if ((!blocked && !foundClear) || cost < bestCost) {
           target.goal = [x / width, y / height];
           bestCost = cost;
@@ -176,19 +248,20 @@
           clamp(v + Math.sin(angle) * spread, .12, .92) * height, i * .024);
         if (foundClear && !bestCost) break;
       }
-      if (!foundClear || bestCost >= 25) {
+      if (!foundClear || bestCost >= 5) {
         // Compact form layouts can fill the original spawn area. Look for the
         // nearest clear lane across the viewport before accepting an overlap.
-        for (let x = padding; x <= width - padding; x += 24) {
-          for (let y = padding; y <= height - padding; y += 32) {
+        const compact = width < 400 && height < 720;
+        for (let x = padding; x <= width - padding; x += compact ? 14 : 24) {
+          for (let y = padding; y <= height - padding; y += compact ? 16 : 32) {
             if (!meetsControl(x, y, padX, padY, controls) &&
-                !meetsControl(x, y, driftX + padding, driftY + padding, boxes))
+                (compact || !meetsControl(x, y, driftX + padding, driftY + padding, boxes)))
               consider(x, y, Math.hypot(x / width - u, y / height - v) * 12);
           }
         }
       }
-      if (!encounter.placed || reducedMotion.matches) target.anchor = [...target.goal];
-      previous.push({x: target.goal[0] * width, y: target.goal[1] * height});
+      if (!encounter.placed || reducedMotion.matches || justDropped) target.anchor = [...target.goal];
+      remember(target.goal[0] * width, target.goal[1] * height);
     }
     encounter.placed = true;
   }
@@ -209,8 +282,8 @@
       if (!reducedMotion.matches && !target.drop && !target.taken) {
         if (kind === 'firefly' || kind === 'mine') {
           const speed = kind === 'firefly' ? .76 : .53;
-          x += Math.sin(t * speed + phase) * Math.min(width * .06, 70);
-          y += Math.sin(t * speed * 2 + phase) * 21 * scale;
+          x += Math.sin(t * speed + phase) * patrolX;
+          y += Math.sin(t * speed * 2 + phase) * patrolY;
         } else {
           x += Math.sin(t * .43 + phase) * (kind === 'meteor' ? 23 : 4) * scale;
           y += Math.sin(t * .78 + phase) * (kind === 'gate' ? 3 : 8) * scale;
@@ -278,11 +351,27 @@
   function resize() {
     const oldWidth = width, oldHeight = height;
     width = innerWidth; height = innerHeight;
+    headerHeight = header.offsetHeight;
     scale = width < 650 ? .75 : 1;
+    // A short phone has narrow lanes beside the controls. Use the same
+    // reduced travel for placement and drawing so targets remain distinct.
+    const travel = width < 400 ? clamp((height - 464) / 280, .35, 1) : 1;
+    patrolX = Math.min(width * .06, 70) * travel;
+    patrolY = 21 * scale * travel;
     dpr = Math.min(devicePixelRatio || 1, lowPower() ? 1.25 : 1.75);
     canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
     sky?.resize(lowPower());
-    ship.x *= width / oldWidth; ship.y *= height / oldHeight;
+    if (!hasFlown) {
+      ship.x = width * (width <= 850 ? .85 : .76);
+      ship.y = height * .54;
+      if (width < 650 && height > 540) {
+        ship.x = Math.min(width - 24, Math.max(285, ship.x));
+        ship.y = Math.max(415, height * .63);
+      }
+    } else {
+      ship.x *= width / oldWidth;
+      ship.y *= height / oldHeight;
+    }
     if (destination) {
       destination.pointerX *= width / oldWidth;
       destination.pointerY *= height / oldHeight;
@@ -318,31 +407,27 @@
     if (goalTargets(target.zone).every(t => t.taken)) {
       scenes[target.zone].complete = true;
     }
+    updateCaptions();
   }
   function releaseCargo(target) {
     target.taken = true;
     const loot = target.kind === 'meteor' ? ['crystal', 'crystal'] : ['core'];
-    const controls = controlRects();
-    const copy = window.logicReadingSpace?.rects() || visibleRects(layoutElements);
     const encounter = scenes[target.zone];
     loot.forEach((kind, i) => {
       const phase = target.phase + (i ? 2.6 : 0);
-      let x = target.x, y = target.y;
-      // Browsers also activate controls slightly outside their visual hit boxes
-      // on touch. Give the loot enough clearance for an ordinary fingertip tap.
-      for (let j = 0; j < 16; j++) {
-        const angle = phase + j * 2.4;
-        const reach = ((target.kind === 'meteor' ? 39 : 27) + j * 2) * scale;
-        const nextX = clamp(target.x + Math.cos(angle) * reach, 22, width - 22);
-        const nextY = clamp(target.y + Math.sin(angle) * reach, 22, height - 22);
-        const nearControl = meetsControl(nextX, nextY, 26, 26, controls);
-        if (!nearControl && !meetsControl(nextX, nextY, 20 * scale, 20 * scale, copy)) { x = nextX; y = nextY; break; }
-      }
+      const reach = (target.kind === 'meteor' ? 39 : 27) * scale;
+      const x = clamp(target.x + Math.cos(phase) * reach, 22, width - 22);
+      const y = clamp(target.y + Math.sin(phase) * reach, 22, height - 22);
       encounter.targets.push({id: encounter.targets.length, zone: target.zone, kind, anchor: [x / width, y / height],
         phase, x, y, drop: true, taken: false, cooldown: 0});
     });
+    // Resolve the new loot against both the page and the other objects before
+    // its first frame. An immediate tap should still hit the same shard.
+    placeTargets(encounter);
     encounterTargets = encounters.flatMap(encounter => encounter.targets);
+    positionTargets();
     burst(target.x, target.y, art[target.kind].color, 16);
+    updateCaptions();
   }
   function pulse() {
     const now = performance.now();
@@ -386,7 +471,8 @@
     const backX = touch ? 0 : -gap * Math.cos(destination.course);
     const backY = touch ? -gap : -gap * Math.sin(destination.course);
     const minX = inset - x, maxX = width - inset - x;
-    const minY = inset - y, maxY = height - inset - y;
+    const top = touch && destination.target ? headerHeight : 0;
+    const minY = top + inset - y, maxY = height - inset - y;
     let dy = clamp(backY, minY, maxY);
     const alongX = dy === backY ? backX : fitAlongEdge(backX, dy, gap, minX, maxX);
     const dx = clamp(alongX, minX, maxX);
@@ -422,6 +508,15 @@
         setLanding(target.x, target.y);
         if (Math.hypot(destination.x - pointerX, destination.y - pointerY) < destination.gap) {
           setLanding(pointerX, pointerY);
+          // If a reflow moved the target beyond the fingertip, approach from
+          // the side it moved to. Staying above the tap would miss it.
+          if (distance(destination, target) > destination.gap + radius(target) + 15) {
+            const dx = target.x - pointerX, dy = target.y - pointerY;
+            const reach = Math.max(1, destination.gap / Math.max(1, Math.hypot(dx, dy)));
+            const inset = art.ship.size * scale * .4;
+            destination.x = clamp(pointerX + dx * reach, inset, width - inset);
+            destination.y = clamp(pointerY + dy * reach, headerHeight + inset, height - inset);
+          }
         }
       }
       return;
@@ -561,8 +656,8 @@
         if (heading !== undefined) {
           ship.angle += turnBetween(ship.angle, heading) * (1 - Math.exp(-dt * 14));
         }
-        if (!reducedMotion.matches && state.time - lastTrail > .034) {
-          const exhaust = art.ship.size * scale * .40;
+        if (!reducedMotion.matches && state.time - lastTrail > .016) {
+          const exhaust = art.ship.size * scale * .36;
           trail.push({x: ship.x - exhaust * Math.cos(ship.angle), y: ship.y - exhaust * Math.sin(ship.angle), age: 0});
           lastTrail = state.time;
         }
@@ -572,14 +667,58 @@
     for (const items of [rings, trail]) for (const item of items) item.age += dt;
     sparks = sparks.filter(p => p.age < .55);
     rings = rings.filter(r => r.age < .44);
-    trail = trail.filter(p => p.age < .22);
+    trail = trail.filter(p => p.age < .28);
   }
 
+  // Reuse small soft lights rather than applying a blur to every sprite on
+  // every frame. The dark edge keeps the ship visible over bright waterfalls.
+  function makeLight(color, edge) {
+    const stamp = document.createElement('canvas');
+    stamp.width = stamp.height = 96;
+    const brush = stamp.getContext('2d');
+    const gradient = brush.createRadialGradient(48, 48, 0, 48, 48, 48);
+    gradient.addColorStop(0, color);
+    gradient.addColorStop(.32, edge);
+    gradient.addColorStop(.69, color + '11');
+    gradient.addColorStop(1, color + '00');
+    brush.fillStyle = gradient;
+    brush.fillRect(0, 0, 96, 96);
+    return stamp;
+  }
+  const lights = {
+    engine: makeLight('#a5ffff', '#21caff80'),
+    shadow: makeLight('#04142b', '#03102890'),
+    crystal: makeLight('#82fff7', '#15dbdd44'),
+    relay: makeLight('#e1b4ff', '#af60ff86'),
+    core: makeLight('#fff4b4', '#ffb13e58'),
+    gate: makeLight('#c2fffd', '#22ffdd8a')
+  };
+  function engine(side) {
+    const speed = Math.min(1, Math.hypot(ship.vx, ship.vy) / 640);
+    const thrust = reducedMotion.matches ? .3 : .44 + speed * .75 + .06 * Math.sin(state.time * 12);
+    const x = -side * .34;
+    const length = side * (.27 + .36 * thrust);
+    ctx.drawImage(lights.engine, x - .69 * length, -side * .27, length, side * .54);
+    ctx.beginPath();
+    ctx.moveTo(x + 2, -side * .05);
+    ctx.lineTo(x - length * .72, 0);
+    ctx.lineTo(x + 2, side * .05);
+    ctx.fillStyle = '#a2faff';
+    ctx.fill();
+  }
   function sprite(kind, x, y, angle = 0, opacity = 1) {
     const {cell, size} = art[kind], side = size * scale;
     textResponse?.addBody(x, y, side * .36, opacity);
     ctx.save();
     ctx.translate(x, y); ctx.rotate(angle); ctx.globalAlpha = opacity;
+    if (kind === 'ship' || kind === 'gate' || kind === 'relay') {
+      const halfHeight = side * (kind === 'ship' ? .55 : .76);
+      ctx.drawImage(lights.shadow, -side * .76, -halfHeight, side * 1.52, halfHeight * 2);
+    }
+    if (kind === 'ship') engine(side);
+    else if (kind !== 'gate' && lights[kind] && opacity > .5) {
+      ctx.drawImage(lights[kind], -side * .82, -side * .82, side * 1.64, side * 1.64);
+    }
     if (kind === 'ship' && ship.bank && !reducedMotion.matches) {
       // Project roll about the nose-to-tail axis onto the illustrated wings.
       ctx.transform(1, 0, .34 * Math.sin(ship.bank), Math.cos(ship.bank), 0, 0);
@@ -599,6 +738,33 @@
     ctx.save();
     ctx.globalAlpha = alpha; ctx.lineWidth = lineWidth; ctx.strokeStyle = color;
     ctx.beginPath(); ctx.arc(x, y, radius, 0, tau); ctx.stroke(); ctx.restore();
+  }
+  function drawGate(target, visibility, time) {
+    const r = radius(target) + 6 * scale;
+    const {x, y, zone} = target;
+    const cores = scenes[zone].targets.filter(t => t.kind === 'core' && t.taken).length;
+    const open = gateOpen(zone);
+    ctx.save();
+    ctx.globalAlpha = visibility;
+    if (open) {
+      ctx.translate(x, y);
+      ctx.rotate(.45);
+      // Keep the light inside the oblique ring of the illustrated gate.
+      ctx.scale(.63, 1);
+      ctx.drawImage(lights.gate, -r, -r, r * 2, r * 2);
+      circle(0, 0, r * (.53 + .08 * Math.sin(time * 3)), '#abffeb', .82 * visibility);
+    } else {
+      for (let i = 0; i < 3; i++) {
+        const slot = x + (i - 1) * 13 * scale;
+        ctx.fillStyle = i < cores ? art.core.color : '#071322';
+        ctx.beginPath();
+        ctx.arc(slot, y + r, 4 * scale, 0, tau);
+        ctx.fill();
+        ctx.strokeStyle = art.core.color;
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
   function drawEncounter(encounter) {
     const visibility = weight(encounter.zone);
@@ -620,16 +786,20 @@
       if (taken && kind !== 'relay' && kind !== 'gate') continue;
       let alpha = .96, angle = Math.sin(t * .7 + phase) * .09;
       if (kind === 'relay') {
-        alpha = target === relay ? 1 : taken ? .75 : .32;
+        alpha = target === relay ? 1 : taken ? .75 : .46;
         if (target === relay) circle(x, y, radius(target) + 5 + Math.sin(t * 2) * 2, art.relay.color, .8 * visibility);
       } else if (kind === 'gate') {
-        alpha = gateOpen(encounter.zone) ? 1 : .48;
-        if (gateOpen(encounter.zone)) circle(x, y, radius(target) + 6, art.gate.color, .65 * visibility);
+        alpha = gateOpen(encounter.zone) ? 1 : .83;
+        angle = 0;
       } else if (kind === 'mine' || kind === 'meteor') {
         angle = Math.sin(t * .42 + phase) * .36;
         if (cooldown) alpha = .25;
       } else if (kind === 'firefly') angle = Math.sin(t * 1.7 + phase) * .25;
       sprite(kind, x, y, angle, alpha * visibility);
+      if (kind === 'gate') drawGate(target, visibility, t);
+      if (target === destination?.target && !taken && kind !== 'relay' && kind !== 'gate') {
+        circle(x, y, radius(target) + 6, art[kind].color, .75 * visibility, 1);
+      }
     }
   }
   function drawWorld() {
@@ -640,11 +810,14 @@
     for (const encounter of encounters) drawEncounter(encounter);
     ctx.save();
     ctx.lineCap = 'round';
-    for (let i = 1; i < trail.length; i++) {
-      const a = trail[i - 1], b = trail[i];
-      ctx.globalAlpha = Math.max(0, 1 - a.age / .22) * .5;
-      ctx.strokeStyle = '#72e7ff'; ctx.lineWidth = 3 * scale;
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    for (const halo of [true, false]) {
+      ctx.strokeStyle = halo ? '#27b7ff' : '#b4ffff';
+      for (let i = 1; i < trail.length; i++) {
+        const a = trail[i - 1], b = trail[i], strength = 1 - a.age / .28;
+        ctx.globalAlpha = strength * (halo ? .19 : .86);
+        ctx.lineWidth = (halo ? 10 : 3.4) * strength * scale;
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
     }
     ctx.restore();
     for (const r of rings) {
@@ -674,7 +847,11 @@
       if (state.position !== destinationPosition) request();
       return;
     }
-    const interval = 1000 / (playing ? (lowPower() ? 30 : 60) : 24);
+    // A pointer crossing the page once must not leave the renderer running
+    // at active flight speed while the visitor reads the rest of the site.
+    const active = playing && (now < activeUntil || keys.size || tapPulse || rings.length ||
+      sparks.length || Math.hypot(ship.vx, ship.vy) > 3);
+    const interval = 1000 / (active ? (lowPower() ? 30 : 60) : 24);
     if (lastFrame && now - lastFrame < interval - 1) {
       if (layoutChanged) drawWorld();
       request(); return;
