@@ -83,6 +83,33 @@
   const result = byId('briefResult');
   const preview = byId('briefPreview');
   const status = byId('briefStatus');
+  if (navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches) {
+    // After a turn, Chrome can leave a landscape scroll offset in the
+    // portrait layout. Only follow destinations the reader is still at.
+    let width = innerWidth, landscape = width > innerHeight, aligned = null;
+    const atTop = node => Math.abs(node.getBoundingClientRect().top - header.offsetHeight) < 12;
+    function rememberDestination() {
+      if (width !== innerWidth) return;
+      const linked = location.hash ? byId(location.hash.slice(1)) : null;
+      if (!result.hidden && atTop(result)) aligned = result;
+      else aligned = linked?.matches('.world-section') && atTop(linked) ? linked : null;
+    }
+    addEventListener('scroll', rememberDestination, {passive: true});
+    addEventListener('hashchange', rememberDestination);
+    addEventListener('resize', () => {
+      if (width === innerWidth) return; // Toolbar and keyboard height changes.
+      width = innerWidth;
+      const nextLandscape = width > innerHeight;
+      if (landscape === nextLandscape) return;
+      landscape = nextLandscape;
+      const field = document.activeElement;
+      const editing = form.contains(field) && field.matches('input, select, textarea:not([readonly])');
+      const target = editing ? field : aligned;
+      if (target) requestAnimationFrame(() => {
+        target.scrollIntoView({behavior: 'instant', block: editing ? 'center' : 'start'});
+      });
+    });
+  }
   const prompts = {
     'Game engineering': idea.placeholder,
     'AI tools & automation': 'Which task takes too long? What should your team review?',

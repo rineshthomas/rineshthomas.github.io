@@ -91,7 +91,10 @@
 
   function resize(economical) {
     const dpr = Math.min(devicePixelRatio || 1, economical ? 1.25 : 1.5);
-    const nextWidth = canvas.clientWidth, nextHeight = canvas.clientHeight;
+    // The flight sky fills the same viewport as the ship. On a direct
+    // section load Safari can still report the canvas default of 300 × 150.
+    const nextWidth = backdrop ? innerWidth : canvas.clientWidth;
+    const nextHeight = backdrop ? innerHeight : canvas.clientHeight;
     if (nextWidth === width && nextHeight === height && dpr === density && budget === economical) return;
     width = nextWidth;
     height = nextHeight;
