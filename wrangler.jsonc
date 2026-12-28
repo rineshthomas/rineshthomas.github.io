@@ -36,7 +36,7 @@
       "ratelimits": [
         { "name": "INQUIRY_LIMIT", "namespace_id": "4261807", "simple": { "limit": 5, "period": 60 } }
       ],
-      "secrets": { "required": ["TURNSTILE_SECRET"] },
+      "secrets": { "required": ["TURNSTILE_SECRET", "RESEND_API_KEY"] },
       "observability": {
         "enabled": true,
         "traces": { "enabled": true, "head_sampling_rate": 0.01 },

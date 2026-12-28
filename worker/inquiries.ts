@@ -1,14 +1,16 @@
+import { confirmInquiry } from "./confirmation.ts";
+
 const RECIPIENT = "contact@logicleaptechnologies.com";
 const SENDER = "inquiries@forms.logicleaptechnologies.com";
 const BODY_LIMIT = 24 * 1024;
 const SERVICES = new Set(["Game engineering", "AI tools & automation", "Web, apps & cloud", "A bit of everything"]);
 const FIELDS = new Set(["type", "idea", "timing", "name", "email", "website", "token"]);
 
-function result(status: number, code: string, reference?: string): Response {
+function result(status: number, code: string, receipt?: {reference: string; confirmation: "accepted" | "unavailable"}): Response {
   const headers = new Headers({ "Cache-Control": "no-store" });
   if (status === 405) headers.set("Allow", "POST");
   if (status === 429) headers.set("Retry-After", "60");
-  return Response.json({ code, reference }, { status, headers });
+  return Response.json({ code, ...receipt }, { status, headers });
 }
 
 // Enforce a byte limit even when a streamed request has no Content-Length.
@@ -115,6 +117,7 @@ export async function handleInquiry(request: Request, env: Env): Promise<Respons
   const data = parseInquiry(await readBody(request));
   if (!data) return result(400, "invalid");
   let stage = "limit";
+  let reference: string;
   try {
     const limit = await env.INQUIRY_LIMIT.limit({ key: request.headers.get("CF-Connecting-IP") || "unknown" });
     if (!limit.success) return result(429, "rate_limit");
@@ -124,11 +127,10 @@ export async function handleInquiry(request: Request, env: Env): Promise<Respons
     if (!await verify(data.token, env.TURNSTILE_SECRET, url.hostname)) return result(403, "verification");
 
     stage = "send";
-    const reference = "LL-" + crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase();
+    reference = "LL-" + crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase();
     const receipt = await env.INQUIRY_MAIL.send(message(data, reference));
     if (!receipt.messageId) throw new Error("Missing provider receipt");
     console.log(JSON.stringify({ event: "inquiry_accepted", reference }));
-    return result(202, "accepted", reference);
   } catch (error) {
     // Provider exceptions can contain addresses. Keep only documented code names.
     const providerCode = error instanceof Error && "code" in error ? error.code : undefined;
@@ -137,4 +139,9 @@ export async function handleInquiry(request: Request, env: Env): Promise<Respons
     console.error(JSON.stringify({ event: "inquiry_error", stage, code }));
     return result(503, "unavailable");
   }
+
+  // The business has accepted this inquiry. A separate receipt failure must
+  // never ask the visitor to resubmit the project or duplicate the notification.
+  const confirmation = await confirmInquiry(env, data.email, reference);
+  return result(202, "accepted", { reference, confirmation });
 }

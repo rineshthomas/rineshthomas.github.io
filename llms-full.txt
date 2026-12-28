@@ -46,7 +46,7 @@ Three examples show how a tool could handle the first pass and leave the final d
 
 [Send a project inquiry](https://logicleaptechnologies.com/#contact) or [view contact details](https://logicleaptechnologies.com/contact.html).
 
-Choose a project type, describe your idea and enter your email so we can reply. You can add your name, timing and constraints. Select **Send inquiry** to send the details directly to LogicLeap. **Preview brief** lets you review, copy or download a local draft without sending it.
+Choose a project type, describe your idea and enter your email so we can reply. You can add your name, timing and constraints. Select **Send inquiry** to send the details directly to LogicLeap. We’ll email you a confirmation with the same reference number shown on the page. **Preview brief** lets you review, copy or download a local draft without sending it.
 
 [Get support for an existing product](https://logicleaptechnologies.com/support.html)
 

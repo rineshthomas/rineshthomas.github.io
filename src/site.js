@@ -142,6 +142,7 @@
     if (sent || feedback.textContent) {
       sent = false;
       send.disabled = false;
+      byId('inquiryNote').hidden = !live;
       label.textContent = 'Send inquiry';
       send.querySelector('use').setAttribute('href', '#i-arrow');
       feedback.textContent = '';
@@ -271,9 +272,14 @@
     }
   }
 
-  function report(state, message) {
+  function report(state, message, reference) {
     feedback.dataset.state = state;
     feedback.textContent = message;
+    if (reference) {
+      const number = document.createElement('strong');
+      number.textContent = reference;
+      feedback.append(' Reference ', number);
+    }
     if (state === 'error') {
       const link = document.createElement('a');
       link.href = byId('contactDetails').href;
@@ -317,9 +323,13 @@
       const receipt = await response.json();
       if (response.status === 202 && receipt.code === 'accepted' && /^LL-[A-F0-9]{12}$/.test(receipt.reference)) {
         sent = true;
+        byId('inquiryNote').hidden = true;
         send.querySelector('use').setAttribute('href', '#i-check');
         if (!result.hidden) status.textContent = 'A copy of your sent inquiry.';
-        report('sent', 'Inquiry sent. We’ll reply by email. Reference ' + receipt.reference + '.');
+        let notice = 'We’ll reply by email.';
+        if (receipt.confirmation === 'accepted') notice = 'Check your inbox for a confirmation.';
+        if (receipt.confirmation === 'unavailable') notice = 'Your confirmation email may not arrive. No need to resubmit.';
+        report('sent', 'Inquiry sent. ' + notice, receipt.reference);
       } else if (response.status === 429) {
         report('error', 'Too many attempts. Wait one minute and try again.');
       } else if (response.status === 400) {

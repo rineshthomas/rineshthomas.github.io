@@ -292,6 +292,7 @@ body:has(#pauseMotion:checked) .content-panel::after,
   background: #071723; border-left: 3px solid currentColor; border-radius: 5px;
 }
 #inquiryStatus[data-state="sent"] { color: var(--lime); }
+#inquiryStatus strong { display: inline-block; font-variant-numeric: tabular-nums; }
 #inquiryStatus[data-state="error"] { color: #ffc3b7; }
 .privacy-note a, #inquiryStatus a { color: var(--cyan); text-decoration: underline; }
 .privacy-note { color: var(--muted); font-size: .85rem; margin-top: 12px; }
