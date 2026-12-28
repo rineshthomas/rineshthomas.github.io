@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { basename, join } from "node:path";
-import * as cheerio from "cheerio";
+import { basename } from "node:path";
+import { parse } from "node-html-parser";
 import { NodeHtmlMarkdown } from "node-html-markdown";
 
 const root = new URL("../", import.meta.url);
@@ -42,61 +42,31 @@ for (const htmlFile of pages) {
     continue;
   }
   const html = await readFile(new URL(htmlFile, root), "utf8");
-  const $ = cheerio.load(html);
-  const canonical = $("link[rel='canonical']").attr("href")
-    ?? new URL(htmlFile === "index.html" ? "/" : `/${htmlFile}`, siteOrigin).toString();
+  const page = parse(html);
+  const canonical = page.querySelector("link[rel='canonical']")?.getAttribute("href")
+    ?? new URL("/" + htmlFile, siteOrigin).toString();
   const markdownPath = `/${basename(htmlFile, ".html")}.md`;
-  const heading = $("main h1").first().clone();
-  heading.find("br").replaceWith(" ");
-  const title = heading.text().replace(/\s+/g, " ").trim() || $("title").text().split("|")[0].trim();
-  const description = $("meta[name='description']").attr("content")?.trim();
-  const main = $("main").first().clone();
+  const main = page.querySelector("main");
+  if (!main) throw new Error(`Missing <main> in ${htmlFile}`);
+  const heading = main.querySelector("h1");
+  for (const br of heading?.querySelectorAll("br") ?? []) br.replaceWith(" ");
+  const title = heading?.textContent.replace(/\s+/g, " ").trim() || page.querySelector("title")?.textContent.split("|")[0].trim();
+  const description = page.querySelector("meta[name='description']")?.getAttribute("content")?.trim();
 
-  main.find("[data-playground]").each((_, playground) => {
-    const profiles = $("<div></div>");
+  heading?.remove();
+  const ignored = "script, style, svg, .stripe, .eyebrow, [data-copy], [data-copy-status], [data-markdown-ignore], [hidden]";
+  for (const element of main.querySelectorAll(ignored)) element.remove();
+  for (const image of main.querySelectorAll("img")) {
+    if (!image.getAttribute("alt")?.trim()) image.remove();
+  }
+  for (const link of main.querySelectorAll("a[href]")) {
+    link.setAttribute("href", absoluteUrl(link.getAttribute("href"), canonical));
+  }
+  for (const image of main.querySelectorAll("img[src]")) {
+    image.setAttribute("src", absoluteUrl(image.getAttribute("src"), canonical));
+  }
 
-    $(playground).find("[data-signal-mode]").each((_, element) => {
-      const button = $(element);
-      const profile = $("<article></article>");
-      const list = $("<ul></ul>");
-      const fields = [
-        ["First milestone", "milestone"],
-        ["Typical deliverables", "deliverables"],
-        ["Common platforms and integrations", "platforms"],
-        ["What to send", "send"]
-      ];
-
-      profile.append($("<h3></h3>").text(button.attr("data-name")));
-      fields.forEach(([label, key]) => {
-        list.append($("<li></li>").append($("<strong></strong>").text(`${label}: `), button.attr(`data-${key}`)));
-      });
-      const subject = encodeURIComponent(`${button.attr("data-name")} project inquiry`);
-      const body = encodeURIComponent("Project goal:\n\nCurrent state:\n\nPlatforms or integrations:\n\nDeadline or target date:\n\nIndicative budget:\n");
-      profile.append(list, $("<a></a>")
-        .attr("href", `mailto:contact@logicleaptechnologies.com?subject=${subject}&body=${body}`)
-        .text(button.attr("data-action")));
-      profiles.append(profile);
-    });
-
-    $(playground).append(profiles);
-  });
-
-  main.find("script, style, svg, .stripe, .eyebrow, [data-copy], [data-copy-status], [data-markdown-ignore]").remove();
-  main.find("img").each((_, element) => {
-    if (!$(element).attr("alt")?.trim()) $(element).remove();
-  });
-  main.find("h1").first().remove();
-  main.find("[hidden]").remove();
-  main.find("a[href]").each((_, element) => {
-    const link = $(element);
-    link.attr("href", absoluteUrl(link.attr("href"), canonical));
-  });
-  main.find("img[src]").each((_, element) => {
-    const image = $(element);
-    image.attr("src", absoluteUrl(image.attr("src"), canonical));
-  });
-
-  const body = converter.translate(main.html() ?? "").trim().replace(/[ \t]+$/gm, "");
+  const body = converter.translate(main.innerHTML).trim().replace(/[ \t]+$/gm, "");
   const metadata = [
     `# ${title}`,
     description ? `\n> ${description}` : "",

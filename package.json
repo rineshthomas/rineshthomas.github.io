@@ -8,9 +8,14 @@
     "deploy:worker": "wrangler deploy --env production"
   },
   "devDependencies": {
-    "cheerio": "^1.2.0",
     "node-html-markdown": "^2.0.0",
+    "node-html-parser": "^9.0.23",
     "typescript": "^7.0.2",
-    "wrangler": "^4.122.0"
+    "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "node-html-markdown": {
+      "node-html-parser": "$node-html-parser"
+    }
   }
 }
