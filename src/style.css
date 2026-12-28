@@ -8,6 +8,8 @@
   --cyan: #71e9f7;
   --violet: #b1a0ff;
   --accent: var(--cyan);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
   --gutter: max(6.8vw, (100vw - 1280px) / 2);
   --header: clamp(80px, 10.8svh, 104px);
   --ease-out: cubic-bezier(.23, 1, .32, 1);
@@ -316,7 +318,7 @@ body:has(#pauseMotion:checked) .content-panel::after,
   summary:not(:focus-visible) .expand { transition: transform 180ms var(--ease-out); }
 }
 @media (max-width: 1150px) {
-  :root { --gutter: 5vw; }
+  :root { --gutter: max(5vw, var(--safe-left) + 12px, var(--safe-right) + 12px); }
   .desktop-nav a { font-size: .9rem; }
   .desktop-nav { gap: 22px; }
   .hero-copy { width: 59vw; }
@@ -444,8 +446,12 @@ body:has(#pauseMotion:checked) .content-panel::after,
   .contact-panel .intro { margin: 14px 0; }
   .contact-panel .intro a, .contact-note a { min-height: 0; }
   .form-pair { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .brief-result .actions { flex-direction: column; align-items: stretch; }
   .contact-panel .button, .ai-panel .button { font-size: .9rem; padding-inline: 14px; }
+  /* Keep the email handoff in view when Copy or Save changes the status. */
+  .brief-result #briefPreview { max-height: clamp(8rem, 100svh - 28rem, 21rem); }
+  .brief-result .actions { gap: 10px; }
+  .brief-result .secondary { flex-basis: 7.5rem; gap: 8px; padding-inline: 6px; }
+  .brief-result #briefStatus { min-height: 3.2em; }
   .site-footer { grid-template-columns: 1fr; gap: 18px; }
 }
 @media (max-width: 380px) {
@@ -502,6 +508,14 @@ body:has(#pauseMotion:checked) .content-panel::after,
   .scroll-cue { display: inline-flex; }
   .hero .scene-caption { justify-self: end; }
   .hero .scene-title { justify-content: end; }
+}
+@media (min-width: 520px) and (max-width: 850px) and (max-height: 480px) {
+  .mobile-nav:not([hidden]) {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px;
+    width: min(430px, calc(100% - 2 * var(--gutter))); padding-block: 4px;
+  }
+  .mobile-nav a, .motion-preference { min-height: 44px; }
+  .motion-preference { grid-column: 1 / -1; margin-top: 0; padding-top: 0; }
 }
 @media (min-width: 851px) and (max-aspect-ratio: 4/5) {
   h1 { font-size: min(7.6vw, 6rem); }

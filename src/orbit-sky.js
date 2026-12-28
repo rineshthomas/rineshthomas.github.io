@@ -100,7 +100,6 @@
     compact = width < 650;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     scale = Math.max(.68, Math.min(1.24, width / 1260));
     const area = width * height;
     trailCount = Math.round(Math.min(economical ? 420 : 1120, 210 + area / 1120));
@@ -169,7 +168,11 @@
     waveRadius = (14 + 270 * age) * scale;
     const shiftX = (aimX / width - .5) * pull * 24 * scale;
     const shiftY = (aimY / height - .5) * pull * 18 * scale;
-    ctx.clearRect(0, 0, width, height);
+    // A mobile GPU reset can restore a 1:1 context without a resize. Clear
+    // the whole bitmap, including fractional edge pixels, before scaling.
+    ctx.resetTransform();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(density, 0, 0, density, 0, 0);
 
     for (let i = 0; i < starCount; i++) {
       const s = stars[i], color = colors[i % 2];
@@ -215,6 +218,12 @@
     }
     ctx.globalAlpha = 1;
   }
+
+  canvas.addEventListener('contextrestored', () => {
+    lastTime = NaN;
+    if (backdrop) document.dispatchEvent(new Event('worldlayoutchange'));
+    else refresh();
+  });
 
   if (backdrop) {
     // Flight owns input, the animation clock and pause on the playable page.

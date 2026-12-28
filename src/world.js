@@ -78,7 +78,7 @@
   let width = innerWidth, height = innerHeight, scale = 1, dpr = 1;
   let patrolX = 0, patrolY = 0;
   const header = document.querySelector('.site-header');
-  let headerHeight = 0, hasFlown = false;
+  let headerHeight = 0, safeLeft = 0, safeRight = 0, hasFlown = false;
   const ship = {x: 0, y: 0, vx: 0, vy: 0, angle: -.22, turnRate: 0, bank: 0};
   const keys = new Set();
   let destination = null, tapPulse = false, playing = false;
@@ -98,7 +98,11 @@
 
   // Captions belong to the landscape beside each section. Only update them
   // when something changes, never on the animation clock or while scrolling.
-  const touchInput = matchMedia('(pointer: coarse)');
+  // Some Android browsers report a fine primary pointer even when the
+  // screen accepts multiple touches. Keep mouse hints on hover-capable PCs.
+  const touchInput = matchMedia(navigator.maxTouchPoints > 0
+    ? '(pointer: coarse), (hover: none)'
+    : '(pointer: coarse)');
   const pauseMotion = element('pauseMotion');
   const captions = sections.map((section, index) => {
     const caption = element('sceneCaption').content.firstElementChild.cloneNode(true);
@@ -176,7 +180,13 @@
   const visibleRects = selector => [...document.querySelectorAll(selector)]
     .map(node => node.getBoundingClientRect())
     .filter(box => box.width && box.height && box.bottom > 0 && box.top < height);
-  const controlRects = () => visibleRects(interactive + ', .site-header, .scene-title, .scene-goal');
+  function controlRects() {
+    const controls = visibleRects(interactive + ', .site-header, .scene-title, .scene-goal');
+    // Reserve the whole drift path beside the camera cutout in landscape.
+    if (safeLeft) controls.push({left: 0, right: safeLeft, top: 0, bottom: height});
+    if (safeRight) controls.push({left: width - safeRight, right: width, top: 0, bottom: height});
+    return controls;
+  }
   const meetsControl = (x, y, padX, padY, boxes) => boxes.some(box =>
     x >= box.left - padX && x <= box.right + padX && y >= box.top - padY && y <= box.bottom + padY);
 
@@ -290,7 +300,7 @@
         }
       }
       const pad = radius(target) + 2;
-      target.x = clamp(x, pad, width - pad);
+      target.x = clamp(x, safeLeft + pad, width - safeRight - pad);
       target.y = clamp(y, pad, height - pad);
       target.occluded = covers && meetsControl(target.x, target.y, 0, 0, covers);
     }
@@ -352,6 +362,9 @@
     const oldWidth = width, oldHeight = height;
     width = innerWidth; height = innerHeight;
     headerHeight = header.offsetHeight;
+    const style = getComputedStyle(document.documentElement);
+    safeLeft = parseFloat(style.getPropertyValue('--safe-left')) || 0;
+    safeRight = parseFloat(style.getPropertyValue('--safe-right')) || 0;
     scale = width < 650 ? .75 : 1;
     // A short phone has narrow lanes beside the controls. Use the same
     // reduced travel for placement and drawing so targets remain distinct.
@@ -470,7 +483,7 @@
     const inset = art.ship.size * scale * .4;
     const backX = touch ? 0 : -gap * Math.cos(destination.course);
     const backY = touch ? -gap : -gap * Math.sin(destination.course);
-    const minX = inset - x, maxX = width - inset - x;
+    const minX = safeLeft + inset - x, maxX = width - safeRight - inset - x;
     const top = touch && destination.target ? headerHeight : 0;
     const minY = top + inset - y, maxY = height - inset - y;
     let dy = clamp(backY, minY, maxY);
@@ -1021,6 +1034,7 @@
   reducedMotion.addEventListener('change', () => { clearInput(); request(); });
   const observer = new ResizeObserver(checkLayout);
   sections.forEach(section => observer.observe(section));
+  canvas.addEventListener('contextrestored', request);
   atlas.addEventListener('load', request);
   document.fonts?.ready.then(() => { layoutDirty = placeDirty = true; request(); });
 

@@ -251,6 +251,10 @@ td:first-child { color: var(--ink); }
   }
   .page-hero .lead { max-width: 51ch; }
 }
+@media (min-width: 520px) and (max-width: 850px) and (max-height: 480px) {
+  .nav-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nav-links .nav-cta { grid-column: 1 / -1; }
+}
 @media (max-width: 560px) {
   .page-hero { padding-block: 3rem 2.5rem; }
   .page-hero h1 { max-width: 15ch; font-size: clamp(2.15rem, 10.5vw, 3.4rem); }
