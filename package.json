@@ -5,10 +5,12 @@
   "scripts": {
     "build:markdown": "node scripts/generate-markdown.mjs",
     "test:inquiries": "node --test tests/inquiries.test.mjs",
-    "check": "npm run test:inquiries && node scripts/check-theme.mjs && npm run build:markdown && wrangler types --check --env production && tsc --noEmit && wrangler deploy --dry-run --env production",
-    "deploy:worker": "wrangler deploy --env production"
+    "check": "npm run test:inquiries && node scripts/check-theme.mjs && npm run build:markdown && wrangler types --check --env production && tsc --noEmit && npm run test:worker",
+    "deploy:worker": "wrangler deploy --env production",
+    "test:worker": "wrangler deploy --dry-run --env production --outdir work/inquiry-test && node --test tests/worker.test.mjs"
   },
   "devDependencies": {
+    "miniflare": "5.20261217.1",
     "node-html-markdown": "^2.0.0",
     "node-html-parser": "^9.0.23",
     "typescript": "^7.0.2",

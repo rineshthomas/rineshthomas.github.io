@@ -94,7 +94,9 @@ async function verify(token: string, secret: string, hostname: string): Promise<
     method: "POST",
     body: new URLSearchParams({ secret, response: token }),
     signal: AbortSignal.timeout(8000),
-    redirect: "error",
+    // The deployed Workers compatibility date supports manual or follow.
+    // Treat redirects as errors so a secret is never forwarded to a new URL.
+    redirect: "manual",
   });
   if (!response.ok) throw new Error("Verification service unavailable");
   const check = await response.json<{ success?: boolean; hostname?: string; action?: string }>();
@@ -129,7 +131,9 @@ export async function handleInquiry(request: Request, env: Env): Promise<Respons
     return result(202, "accepted", reference);
   } catch (error) {
     // Provider exceptions can contain addresses. Keep only documented code names.
-    const code = error instanceof Error ? error.message.match(/\bE_[A-Z_]{3,64}\b/)?.[0] : undefined;
+    const providerCode = error instanceof Error && "code" in error ? error.code : undefined;
+    const code = typeof providerCode === "string" && /^E_[A-Z_]{3,64}$/.test(providerCode)
+      ? providerCode : error instanceof TypeError ? "TYPE_ERROR" : "UNAVAILABLE";
     console.error(JSON.stringify({ event: "inquiry_error", stage, code }));
     return result(503, "unavailable");
   }
