@@ -33,6 +33,9 @@ svg {
 ::selection { background: var(--lime); color: #122108; }
 :focus-visible { outline: 3px solid var(--lime); outline-offset: 4px; }
 #main:focus { outline: none; }
+/* A keyboard resize during rotation can interrupt a smooth scroll in
+   mobile Chrome. Keep the focused field visible in a single layout pass. */
+:root:has(#briefForm :is(input, select, textarea):focus) { scroll-behavior: auto; }
 /* Offset destinations, not the sticky header's own keyboard focus targets. */
 #main, .world-section, main :is(a, button, input, select, textarea, summary, [tabindex]), .brief-result, .site-footer a {
   scroll-margin-top: calc(var(--header) + 10px);
