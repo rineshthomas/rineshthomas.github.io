@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build:markdown": "node scripts/generate-markdown.mjs",
-    "check": "node scripts/check-theme.mjs && npm run build:markdown && wrangler types --check --env production && tsc --noEmit && wrangler deploy --dry-run --env production",
+    "test:inquiries": "node --test tests/inquiries.test.mjs",
+    "check": "npm run test:inquiries && node scripts/check-theme.mjs && npm run build:markdown && wrangler types --check --env production && tsc --noEmit && wrangler deploy --dry-run --env production",
     "deploy:worker": "wrangler deploy --env production"
   },
   "devDependencies": {

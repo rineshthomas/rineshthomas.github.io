@@ -30,8 +30,16 @@
       "vars": {
         "ORIGIN_URL": "https://logicleaptechnologies.com"
       },
+      "send_email": [
+        { "name": "INQUIRY_MAIL", "destination_address": "contact@logicleaptechnologies.com" }
+      ],
+      "ratelimits": [
+        { "name": "INQUIRY_LIMIT", "namespace_id": "4261807", "simple": { "limit": 5, "period": 60 } }
+      ],
+      "secrets": { "required": ["TURNSTILE_SECRET"] },
       "observability": {
         "enabled": true,
+        "traces": { "enabled": true, "head_sampling_rate": 0.01 },
         "logs": {
           "enabled": true,
           "head_sampling_rate": 0.1,

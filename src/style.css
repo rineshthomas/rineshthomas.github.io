@@ -206,7 +206,7 @@ h3, .service strong { font-size: 1.19rem; letter-spacing: -.014em; line-height: 
 /* While typing or reading a brief, keep even a paused sprite from
    competing with the instructions. The active sky stays visible beside it. */
 body:has(#pauseMotion:checked) .content-panel::after,
-.contact-panel:has(#briefResult:not([hidden]), input:focus, select:focus, textarea:focus)::after {
+.contact-panel:has(#briefResult:not([hidden]), #inquiryStatus:not(:empty), input:focus, select:focus, textarea:focus)::after {
   background: rgb(7 19 34 / 77%);
 }
 .section-label {
@@ -267,7 +267,7 @@ body:has(#pauseMotion:checked) .content-panel::after,
 .intro a { font-size: inherit; font-weight: 400; color: var(--cyan); }
 #briefForm { margin-top: 22px; }
 #briefFields { border: 0; padding: 0; margin: 0; min-width: 0; }
-#briefFields:disabled { display: none; }
+#briefForm:not([aria-busy="true"]) #briefFields:disabled { display: none; }
 .form-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .contact-panel label { display: block; font-size: .91rem; margin-bottom: 6px; }
 .contact-panel label span { font-size: .83rem; color: var(--muted); }
@@ -281,7 +281,19 @@ body:has(#pauseMotion:checked) .content-panel::after,
 .contact-panel :is(input, textarea)::placeholder { color: #a3b7c9; opacity: 1; }
 .contact-panel [aria-invalid="true"] { border-color: #ffb5a8; }
 .field-error { display: block; color: #ffc3b7; font-size: .9rem; margin: -9px 0 18px; }
-.submit-brief { width: 100%; justify-content: space-between; margin-top: 4px; }
+.inquiry-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.inquiry-actions .button { flex: 1 0 auto; gap: 9px; padding-inline: 14px; }
+.inquiry-actions .primary { flex-grow: 2; justify-content: space-between; }
+.inquiry-actions button:disabled { cursor: default; }
+#briefForm[aria-busy="true"] .button { cursor: progress; }
+#inquiryCheck { display: grid; justify-items: center; margin: 0 0 12px; }
+#inquiryStatus:not(:empty) {
+  margin-top: 14px; padding: 12px 14px; color: var(--cyan); font-size: .94rem;
+  background: #071723; border-left: 3px solid currentColor; border-radius: 5px;
+}
+#inquiryStatus[data-state="sent"] { color: var(--lime); }
+#inquiryStatus[data-state="error"] { color: #ffc3b7; }
+.privacy-note a, #inquiryStatus a { color: var(--cyan); text-decoration: underline; }
 .privacy-note { color: var(--muted); font-size: .85rem; margin-top: 12px; }
 .contact-note { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .92rem; color: var(--muted); }
 .contact-note a { font-size: inherit; }
@@ -473,6 +485,7 @@ body:has(#pauseMotion:checked) .content-panel::after,
   .scene-route { gap: 9px; }
   .scene-route i { width: 6px; height: 6px; }
   .content-panel { padding: 24px 16px; }
+  .inquiry-actions .button { gap: 6px; padding-inline: 9px; font-size: .85rem; }
   .service summary { grid-template-columns: 22px 1fr 16px; gap: 6px; }
   .service strong { font-size: 1rem; }
   .service-icon { width: 21px; height: 21px; }

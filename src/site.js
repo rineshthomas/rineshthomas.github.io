@@ -83,6 +83,14 @@
   const result = byId('briefResult');
   const preview = byId('briefPreview');
   const status = byId('briefStatus');
+  const live = location.origin === 'https://logicleaptechnologies.com';
+  const fields = byId('briefFields');
+  const send = byId('sendInquiry');
+  const label = byId('sendLabel');
+  const feedback = byId('inquiryStatus');
+  const check = byId('inquiryCheck');
+  const previewButton = byId('previewBrief');
+  let sending = false, sent = false;
   if (navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches) {
     // After a turn, Chrome can leave a landscape scroll offset in the
     // portrait layout. Only follow destinations the reader is still at.
@@ -120,16 +128,31 @@
   function updatePrompt() {
     idea.placeholder = prompts[service.value];
   }
-  function invalidateBrief() {
-    if (result.hidden) return;
-    result.hidden = true;
-    status.textContent = '';
-    preview.value = '';
+  function setPreview(open) {
+    result.hidden = !open;
+    previewButton.setAttribute('aria-expanded', String(open));
+    previewButton.textContent = open ? 'Hide preview' : live ? 'Preview brief' : 'Create project brief';
+    if (!open) {
+      status.textContent = '';
+      preview.value = '';
+    }
     signalLayout();
+  }
+  function invalidateBrief() {
+    if (sent || feedback.textContent) {
+      sent = false;
+      send.disabled = false;
+      label.textContent = 'Send inquiry';
+      send.querySelector('use').setAttribute('href', '#i-arrow');
+      feedback.textContent = '';
+      delete feedback.dataset.state;
+      signalLayout();
+    }
+    if (!result.hidden) setPreview(false);
   }
   document.querySelectorAll('[data-service]').forEach(link => {
     link.addEventListener('click', () => {
-      if (service.value !== link.dataset.service) {
+      if (!sending && service.value !== link.dataset.service) {
         service.value = link.dataset.service;
         updatePrompt();
         invalidateBrief();
@@ -143,7 +166,7 @@
   }
   form.addEventListener('input', event => {
     const field = event.target;
-    if (field === preview) return;
+    if (sending || field === preview) return;
     if (field === email || field === idea) setError(field, false);
     invalidateBrief();
   });
@@ -151,17 +174,22 @@
     updatePrompt();
     invalidateBrief();
   });
-  form.addEventListener('submit', event => {
-    event.preventDefault();
+  function validate(requireEmail) {
     const ideaBad = idea.value.trim().length < 3;
-    const emailBad = !email.validity.valid;
+    const address = email.value.trim();
+    const emailBad = !address ? requireEmail : !email.validity.valid ||
+      !/^[^.@\s]+(?:\.[^.@\s]+)*@[^@\s.]+(?:\.[^@\s.]+)+$/.test(address) || address.indexOf('@') > 64;
     setError(idea, ideaBad);
     setError(email, emailBad);
     if (ideaBad || emailBad) {
       invalidateBrief();
       (ideaBad ? idea : email).focus();
-      return;
+      return false;
     }
+    return true;
+  }
+  function showBrief() {
+    if (sending || !validate(false)) return;
     preview.value = [
       'PROJECT BRIEF — LOGICLEAP TECHNOLOGIES', '',
       'Name: ' + (byId('briefName').value.trim() || 'Not provided'),
@@ -170,18 +198,24 @@
       'IDEA / CHALLENGE', idea.value.trim(), '',
       'TIMELINE / CONSTRAINTS', byId('briefTiming').value.trim() || 'To discuss'
     ].join('\n');
-    result.hidden = false;
-    status.textContent = 'Brief created locally. Nothing has been sent.';
-    signalLayout();
+    setPreview(true);
+    status.textContent = sent ? 'A copy of your sent inquiry.' : 'Local preview. Nothing has been sent.';
     result.querySelector('h3').focus({preventScroll: true});
-    result.scrollIntoView({block: 'start', behavior: event.submitter?.matches(':focus-visible') ? 'instant' : 'auto'});
+    result.scrollIntoView({block: 'start', behavior: previewButton.matches(':focus-visible') ? 'instant' : 'auto'});
+  }
+  previewButton.addEventListener('click', () => {
+    if (result.hidden) showBrief();
+    else {
+      setPreview(false);
+      previewButton.scrollIntoView({block: 'nearest', behavior: 'instant'});
+    }
   });
   byId('copyBrief').addEventListener('click', async () => {
     const text = preview.value;
     if (!text) return;
     try {
       await navigator.clipboard.writeText(text);
-      if (text === preview.value) status.textContent = 'Copied. Paste your brief into your email to LogicLeap.';
+      if (text === preview.value) status.textContent = 'Copied to your clipboard.';
     } catch {
       if (text !== preview.value) return;
       preview.focus();
@@ -199,8 +233,127 @@
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 3000);
-    status.textContent = 'Download requested. Nothing has been sent.';
+    status.textContent = 'Download requested.';
   });
-  byId('briefFields').disabled = false;
+
+  // Load Turnstile only for an explicit send. Each attempt gets a fresh,
+  // single-use token. Previewing or downloading a draft stays local.
+  async function verifyVisitor() {
+    if (!window.turnstile) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        const fail = () => { clearTimeout(timer); script.remove(); reject(new Error('Verification unavailable')); };
+        const timer = setTimeout(fail, 15000);
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.async = true;
+        script.onload = () => { clearTimeout(timer); resolve(); };
+        script.onerror = fail;
+        document.head.append(script);
+      });
+    }
+    check.hidden = false;
+    let id, timer;
+    try {
+      return await new Promise((resolve, reject) => {
+        const fail = () => { reject(new Error('Verification failed')); return true; };
+        timer = setTimeout(fail, 30000);
+        id = window.turnstile.render(check, {
+          sitekey: check.dataset.sitekey, action: 'project_inquiry',
+          size: check.clientWidth < 300 ? 'compact' : 'flexible',
+          theme: 'dark', retry: 'never', 'response-field': false,
+          callback: resolve, 'error-callback': fail, 'expired-callback': fail, 'timeout-callback': fail
+        });
+      });
+    } finally {
+      clearTimeout(timer);
+      check.hidden = true;
+      if (id !== undefined) window.turnstile.remove(id);
+    }
+  }
+
+  function report(state, message) {
+    feedback.dataset.state = state;
+    feedback.textContent = message;
+    if (state === 'error') {
+      const link = document.createElement('a');
+      link.href = byId('contactDetails').href;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'Other contact options';
+      feedback.append(' ', link);
+    }
+    signalLayout();
+    const rect = send.getBoundingClientRect();
+    if (rect.bottom > 0 && rect.top < innerHeight) {
+      if (state !== 'busy') feedback.focus({preventScroll: true});
+      feedback.scrollIntoView({block: 'nearest', behavior: 'instant'});
+    }
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!live) { showBrief(); return; }
+    if (sending || sent || !validate(true)) return;
+    const payload = {
+      type: service.value, idea: idea.value.trim(), timing: byId('briefTiming').value.trim(),
+      name: byId('briefName').value.trim(), email: email.value.trim(), website: byId('briefWebsite').value
+    };
+    sending = true;
+    form.setAttribute('aria-busy', 'true');
+    fields.disabled = true;
+    label.textContent = 'Checking…';
+    report('busy', 'Checking your submission…');
+    const controller = new AbortController();
+    let timer;
+    try {
+      payload.token = await verifyVisitor();
+      label.textContent = 'Sending…';
+      report('busy', 'Sending your inquiry…');
+      timer = setTimeout(() => controller.abort(), 25000);
+      const response = await fetch(form.action, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload), redirect: 'error', signal: controller.signal
+      });
+      const receipt = await response.json();
+      if (response.status === 202 && receipt.code === 'accepted' && /^LL-[A-F0-9]{12}$/.test(receipt.reference)) {
+        sent = true;
+        send.querySelector('use').setAttribute('href', '#i-check');
+        if (!result.hidden) status.textContent = 'A copy of your sent inquiry.';
+        report('sent', 'Inquiry sent. We’ll reply by email. Reference ' + receipt.reference + '.');
+      } else if (response.status === 429) {
+        report('error', 'Too many attempts. Wait one minute and try again.');
+      } else if (response.status === 400) {
+        report('error', 'Check your project details and email address, then try again.');
+      } else if (response.status === 403) {
+        report('error', 'Verification failed. Your draft is still here. Please try again.');
+      } else {
+        report('error', 'We couldn’t confirm sending. Your draft is still here. Please try again later.');
+      }
+    } catch {
+      report('error', payload.token
+        ? 'We couldn’t confirm sending. Check your connection. Your draft is still here.'
+        : 'The spam check couldn’t finish. Please try again or use the contact page.');
+    } finally {
+      clearTimeout(timer);
+      sending = false;
+      fields.disabled = false;
+      send.disabled = sent;
+      label.textContent = sent ? 'Inquiry sent' : 'Send inquiry';
+      form.removeAttribute('aria-busy');
+    }
+  });
+  send.hidden = !live;
+  byId('offlineContact').hidden = live;
+  byId('offlineNote').hidden = live;
+  byId('inquiryNote').hidden = !live;
+  byId('contactDetails').target = '_blank';
+  if (!live) {
+    email.required = false;
+    byId('emailHint').textContent = '(optional)';
+    byId('emailError').textContent = 'Enter a valid email address or leave it blank.';
+    previewButton.classList.replace('secondary', 'primary');
+    previewButton.textContent = 'Create project brief';
+  }
+  fields.disabled = false;
   updatePrompt();
 })();

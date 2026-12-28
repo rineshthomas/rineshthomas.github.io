@@ -1,3 +1,5 @@
+import { handleInquiry } from "./inquiries";
+
 const MARKDOWN_PATHS = new Map<string, string>([
   ["/", "/index.md"],
   ["/index.html", "/index.md"],
@@ -91,7 +93,7 @@ function canonicalUrl(requestUrl: string, markdownPath: string): string {
   return url.toString();
 }
 
-function withSecurityHeaders(response: Response): Response {
+function withSecurityHeaders(response: Response, allowChallenge = false): Response {
   const headers = new Headers(response.headers);
   // Keep the published HTML intact. The automatic analytics script conflicts
   // with our same-origin CSP. Public mail links also opt out in the source.
@@ -99,7 +101,8 @@ function withSecurityHeaders(response: Response): Response {
     headers.append("Cache-Control", "no-transform");
   }
   headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
-  headers.set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
+  const challenge = allowChallenge ? " https://challenges.cloudflare.com" : "";
+  headers.set("Content-Security-Policy", `default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'${challenge}; frame-src 'self'${challenge}; connect-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'`);
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
@@ -172,6 +175,12 @@ export default {
     try {
       const url = new URL(request.url);
 
+      if (url.pathname === "/api/project-inquiries") {
+        const response = withSecurityHeaders(await handleInquiry(request, env));
+        logRequest(request, response, "other");
+        return response;
+      }
+
       if (request.method !== "GET" && request.method !== "HEAD") {
         const response = withSecurityHeaders(new Response("Method Not Allowed\n", {
           status: 405,
@@ -201,7 +210,7 @@ export default {
         response = await fetchHtml(request, env, markdownPath);
         representation = markdownPath ? "html" : "other";
       }
-      response = withSecurityHeaders(response);
+      response = withSecurityHeaders(response, url.pathname === "/" && representation === "html");
       logRequest(request, response, representation);
       return response;
     } catch (error) {

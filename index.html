@@ -12,7 +12,7 @@
   <link rel="icon" href="assets/favicon.svg?v=9396876e9b63" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff" href="assets/rubik-bold.woff" crossorigin>
   <link rel="stylesheet" href="src/scenery.css?v=d4d6a31d55c8">
-  <link rel="stylesheet" href="src/style.css?v=9fa6aea6ec19">
+  <link rel="stylesheet" href="src/style.css?v=8bb84aa67fed">
   <link rel="stylesheet" href="src/orbit-sky.css?v=8d292a0a84dd">
   <script defer src="src/orbit-sky.js?v=d75380d0b76c"></script>
   <script defer src="src/pretext.js?v=f48ee8a8177e"></script>
@@ -20,7 +20,7 @@
   <script defer src="src/reading-space.js?v=bc5e13d7b7be"></script>
   <script defer src="src/world.js?v=0d7c08f2e5ba"></script>
   <script defer src="src/scenery.js?v=79fb27ec6581"></script>
-  <script defer src="src/site.js?v=4ce8aafc492e"></script>
+  <script defer src="src/site.js?v=2dcdca43f2f9"></script>
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="google-site-verification" content="8kgn95cwfLlBxdoWdciYKX4p5Zlr5B6ixWKV4EsdFUs">
   <link rel="canonical" href="https://logicleaptechnologies.com/">
@@ -108,6 +108,7 @@
   <symbol id="i-support" viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v2m0 4v2c0 2-4 2-7 2"/><rect x="2" y="11" width="4" height="7" rx="2"/><rect x="18" y="11" width="4" height="7" rx="2"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5.3-8 12-8 12S4 15.3 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
 </defs></svg>
@@ -278,10 +279,11 @@
     <div class="content-panel contact-panel reading">
       <div class="section-label">Start a project</div>
       <h2 id="contactHeading">Tell us your idea<span>.</span></h2>
-      <p class="intro">Draft a brief here, or <a href="/contact.html">contact us directly <svg aria-hidden="true"><use href="#i-up"/></svg></a></p>
-      <form id="briefForm" novalidate>
+      <p class="intro">Share your project below or <a href="/contact.html" id="contactDetails" rel="noopener">view contact details <svg aria-hidden="true"><use href="#i-up"/></svg></a>.</p>
+      <form id="briefForm" action="/api/project-inquiries" method="post" novalidate>
         <fieldset id="briefFields" disabled>
-          <legend class="sr-only">Project brief</legend>
+          <legend class="sr-only">Project inquiry</legend>
+          <input id="briefWebsite" type="text" name="website" tabindex="-1" autocomplete="off" hidden aria-label="Leave blank">
           <label for="briefType">What are we building?</label>
           <select id="briefType" name="type"><option>Game engineering</option><option>AI tools &amp; automation</option><option>Web, apps &amp; cloud</option><option>A bit of everything</option></select>
           <label for="briefIdea">Your idea or challenge</label>
@@ -291,13 +293,11 @@
           <input id="briefTiming" name="timing" maxlength="250" placeholder="Target date, platforms, or budget">
           <div class="form-pair">
             <div><label for="briefName">Your name <span>(optional)</span></label><input id="briefName" name="name" autocomplete="name" maxlength="100" placeholder="Name"></div>
-            <div><label for="briefEmail">Your email <span>(optional)</span></label><input id="briefEmail" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@studio.com" aria-describedby="emailError"><span id="emailError" class="field-error" hidden>Enter a valid email, or leave this blank.</span></div>
+            <div><label for="briefEmail">Your email <span id="emailHint">(for replies)</span></label><input id="briefEmail" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@studio.com" aria-describedby="emailError" required><span id="emailError" class="field-error" hidden>Enter a valid email address so we can reply.</span></div>
           </div>
-          <button class="button primary submit-brief" type="submit">Create project brief <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
-          <p class="privacy-note">Your brief stays in this tab. You decide when to copy, save, or share it.</p>
           <div id="briefResult" class="brief-result" hidden>
-            <h3 tabindex="-1">Your brief is ready.</h3>
-            <p>Copy the text or save the file, then open the contact page to email it to us.</p>
+            <h3 tabindex="-1">Your project brief</h3>
+            <p>Review the details or save a copy for your records.</p>
             <label class="sr-only" for="briefPreview">Generated project brief</label>
             <textarea id="briefPreview" readonly rows="13"></textarea>
             <div class="actions">
@@ -305,11 +305,19 @@
               <button type="button" class="button secondary" id="saveBrief"><svg aria-hidden="true"><use href="#i-download"/></svg> Save .txt</button>
             </div>
             <p id="briefStatus" role="status"></p>
-            <a class="button primary" href="/contact.html" target="_blank" rel="noopener">Open contact page <span class="sr-only">(opens in a new tab)</span><svg aria-hidden="true"><use href="#i-up"/></svg></a>
+            <a class="button primary" id="offlineContact" href="/contact.html" target="_blank" rel="noopener">Open contact page <span class="sr-only">(opens in a new tab)</span><svg aria-hidden="true"><use href="#i-up"/></svg></a>
           </div>
+          <div id="inquiryCheck" data-sitekey="0x4AAAAAAHFR0BB7GtOQ5OZ6" hidden></div>
+          <div class="inquiry-actions">
+            <button class="button primary" id="sendInquiry" type="submit" hidden><span id="sendLabel">Send inquiry</span> <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <button class="button secondary" id="previewBrief" type="button" aria-controls="briefResult" aria-expanded="false">Preview brief</button>
+          </div>
+          <p id="inquiryStatus" role="status" tabindex="-1" aria-atomic="true"></p>
+          <p class="privacy-note" id="inquiryNote" hidden>Send directly to LogicLeap. Previewing keeps your details in this tab. <a href="/privacy-policy.html" target="_blank" rel="noopener">Privacy policy</a></p>
+          <p class="privacy-note" id="offlineNote" hidden>This version creates a local draft. <a href="https://logicleaptechnologies.com/#contact" target="_blank" rel="noopener">Send an inquiry on our live site</a>.</p>
         </fieldset>
       </form>
-      <noscript><p>To share your idea without the brief builder, use the business email on our <a href="/contact.html">contact page</a>.</p></noscript>
+      <noscript><p>Enable JavaScript to send an inquiry here, or use the business email on our <a href="/contact.html">contact page</a>.</p></noscript>
       <div class="contact-note">Need help with an existing product? <a href="/support.html">Get support <svg aria-hidden="true"><use href="#i-up"/></svg></a></div>
     </div>
   </section>

@@ -44,9 +44,9 @@ Three examples show how a tool could handle the first pass and leave the final d
 
 ## Tell us your idea
 
-[Draft a project brief](https://logicleaptechnologies.com/#contact) or [contact us directly](https://logicleaptechnologies.com/contact.html).
+[Send a project inquiry](https://logicleaptechnologies.com/#contact) or [view contact details](https://logicleaptechnologies.com/contact.html).
 
-Choose your project type and describe your idea. Timeline, constraints, name, and email are optional. The brief is created locally in your tab. Copy it or save the text file, then use the contact page to email it. Nothing is sent automatically.
+Choose a project type, describe your idea and enter your email so we can reply. You can add your name, timing and constraints. Select **Send inquiry** to send the details directly to LogicLeap. **Preview brief** lets you review, copy or download a local draft without sending it.
 
 [Get support for an existing product](https://logicleaptechnologies.com/support.html)
 
@@ -98,7 +98,7 @@ We deliver software digitally, from individual features to complete applications
 
 [Contact page](https://logicleaptechnologies.com/contact.html) · [Markdown version](https://logicleaptechnologies.com/contact.md)
 
-Have a project in mind? Email us a short description, paste your brief into the message, or attach the text file.
+Have a project in mind? [Send a project inquiry](https://logicleaptechnologies.com/#contact) right here on our website, or email us using the address below.
 
 - **Business inquiries** — [contact@logicleaptechnologies.com](mailto:contact@logicleaptechnologies.com)
 - **App support and privacy** — [support@logicleaptechnologies.com](mailto:support@logicleaptechnologies.com)
@@ -118,7 +118,7 @@ Pune, Maharashtra, India
 - Platforms or integrations
 - Target date and indicative budget
 
-[Create a project brief](https://logicleaptechnologies.com/#contact)
+[Send a project inquiry](https://logicleaptechnologies.com/#contact)
 
 ---
 

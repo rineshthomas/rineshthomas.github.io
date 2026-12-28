@@ -44,9 +44,9 @@ Three examples show how a tool could handle the first pass and leave the final d
 
 ## Tell us your idea
 
-[Draft a project brief](https://logicleaptechnologies.com/#contact) or [contact us directly](https://logicleaptechnologies.com/contact.html).
+[Send a project inquiry](https://logicleaptechnologies.com/#contact) or [view contact details](https://logicleaptechnologies.com/contact.html).
 
-Choose your project type and describe your idea. Timeline, constraints, name, and email are optional. The brief is created locally in your tab. Copy it or save the text file, then use the contact page to email it. Nothing is sent automatically.
+Choose a project type, describe your idea and enter your email so we can reply. You can add your name, timing and constraints. Select **Send inquiry** to send the details directly to LogicLeap. **Preview brief** lets you review, copy or download a local draft without sending it.
 
 [Get support for an existing product](https://logicleaptechnologies.com/support.html)
 
